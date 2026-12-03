@@ -9,16 +9,31 @@ module.exports = (api, { pool, transaction }) => {
   api.get('/users', async (req, res) => {
     student(req);
     const name = String(req.query.name || '').trim().slice(0, 100);
-    const users = (await pool.query(
+    const course = String(req.query.course || '').trim().slice(0, 100);
+    const year = req.query.year == null || req.query.year === '' ? null : Number(req.query.year);
+    if (year !== null && (!Number.isInteger(year) || year < 1 || year > 10)) fail(400, 'Invalid year level');
+    const [usersResult, coursesResult, yearsResult] = await Promise.all([pool.query(
       `SELECT u.user_id, u.full_name, p.course, p.year_level,
               (SELECT COUNT(*)::int FROM skillswap_schema.skill_posts s WHERE s.user_id = u.user_id AND s.status = 'active') AS listing_count
        FROM skillswap_schema.app_users u
        LEFT JOIN skillswap_schema.student_profiles p ON p.user_id = u.user_id
        WHERE u.role = 'student' AND u.is_active = TRUE AND u.user_id <> $1
          AND ($2 = '' OR u.full_name ILIKE '%' || $2 || '%')
-       ORDER BY u.full_name, u.user_id LIMIT 30`, [req.user.user_id, name]
-    )).rows;
-    res.json({ users });
+         AND ($3::integer IS NULL OR p.year_level = $3)
+         AND ($4 = '' OR LOWER(p.course) = LOWER($4))
+       ORDER BY u.full_name, u.user_id LIMIT 30`, [req.user.user_id, name, year, course]
+    ), pool.query(
+      `SELECT DISTINCT p.course FROM skillswap_schema.student_profiles p
+       JOIN skillswap_schema.app_users u ON u.user_id = p.user_id
+       WHERE u.role = 'student' AND u.is_active = TRUE
+       ORDER BY p.course LIMIT 100`
+    ), pool.query(
+      `SELECT DISTINCT p.year_level FROM skillswap_schema.student_profiles p
+       JOIN skillswap_schema.app_users u ON u.user_id = p.user_id
+       WHERE u.role = 'student' AND u.is_active = TRUE
+       ORDER BY p.year_level`
+    )]);
+    res.json({ users: usersResult.rows, courses: coursesResult.rows.map(row => row.course), years: yearsResult.rows.map(row => row.year_level) });
   });
 
   api.get('/notifications', async (req, res) => {

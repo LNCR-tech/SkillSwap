@@ -60,6 +60,13 @@ async function main() {
   const users = await request('GET', '/admin/users', administrator.token, null, 200);
   assert(users.users.some(user => user.user_id === host.user.user_id));
   await request('PUT', '/profile', host.token, { name: 'Smoke Host', course: 'Engineering', yearLevel: 2, bio: 'Test profile' }, 200);
+  const filteredPeople = await request('GET', '/users?name=Smoke%20Host&year=2&course=Engineering', partner.token, null, 200);
+  assert(filteredPeople.users.some(user => user.user_id === host.user.user_id));
+  assert(filteredPeople.courses.includes('Engineering'));
+  assert(filteredPeople.years.includes(2));
+  const otherYear = await request('GET', '/users?name=Smoke%20Host&year=3', partner.token, null, 200);
+  assert(!otherYear.users.some(user => user.user_id === host.user.user_id));
+  await request('GET', '/users?year=99', partner.token, null, 400);
   const categories = await request('GET', '/categories', host.token, null, 200);
   assert(categories.categories.some(item => item.category_name === 'Engineering'));
   const skill = await request('POST', '/skills', partner.token, { title: 'Test robotics', description: 'Build a sensor', category: 'Engineering', type: 'offer' }, 201);

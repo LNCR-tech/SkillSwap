@@ -1,4 +1,4 @@
-import { createElement, ArrowLeftRight, House, Compass, LayoutGrid, CircleUserRound, LogOut, Lightbulb, Search, ChevronDown, Plus, ArrowUpRight, ArrowRight, Code, PenTool, BookOpen, Sparkles, CircuitBoard, Box, MicVocal, Camera, Sigma, Pencil, Trash2, Hourglass, CircleCheck, Check, GraduationCap, Layers, Flag, EyeOff, Eye, ShieldCheck, UsersRound, BadgeCheck, X, Info, BookMarked, MessageCircle, CalendarDays, Star, Send, MapPin, Clock3, Bell } from 'lucide';
+import { createElement, ArrowLeftRight, House, Compass, LayoutGrid, CircleUserRound, LogOut, Lightbulb, Search, ChevronDown, Plus, ArrowUpRight, ArrowRight, Code, PenTool, BookOpen, Sparkles, CircuitBoard, Box, MicVocal, Camera, Sigma, Pencil, Trash2, Hourglass, CircleCheck, Check, GraduationCap, Layers, Flag, EyeOff, Eye, ShieldCheck, UsersRound, BadgeCheck, X, Info, BookMarked, MessageCircle, CalendarDays, Star, Send, MapPin, Clock3, Bell, Menu } from 'lucide';
 import '@fontsource/dm-sans/400.css';
 import '@fontsource/dm-sans/500.css';
 import '@fontsource/dm-sans/600.css';
@@ -29,7 +29,12 @@ const state = {
   selectedConversationId: null,
   chatDrafts: {},
   peopleQuery: '',
+  peopleYear: '',
+  peopleCourse: '',
+  peopleYears: [],
+  peopleCourses: [],
   people: [],
+  mobileMenuOpen: false,
   notifications: [],
   syncVersion: 0,
   modal: null,
@@ -59,7 +64,7 @@ const iconSet = {
   'check-circle': CircleCheck, check: Check, 'graduation-cap': GraduationCap,
   stack: Layers, flag: Flag, 'eye-slash': EyeOff, eye: Eye, 'shield-check': ShieldCheck,
   'users-three': UsersRound, 'seal-check': BadgeCheck, x: X, info: Info, books: BookMarked,
-  chat: MessageCircle, calendar: CalendarDays, star: Star, send: Send, pin: MapPin, clock: Clock3, bell: Bell
+  chat: MessageCircle, calendar: CalendarDays, star: Star, send: Send, pin: MapPin, clock: Clock3, bell: Bell, menu: Menu
 };
 const icon = (name, filled = false) => `<i class="ph ${filled ? 'filled' : ''}" aria-hidden="true">${createElement(iconSet[name] || Sparkles, { 'stroke-width': filled ? 2.7 : 2 }).outerHTML}</i>`;
 const safe = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
@@ -67,6 +72,7 @@ const avatar = (initials, tone = 'orange', extra = '') => `<span class="avatar $
 const initialsOf = name => name.trim().split(/\s+/).map(part => part[0]).join('').slice(0, 2).toUpperCase();
 const avatarTone = id => ['peach', 'lavender', 'mint', 'blue', 'yellow'][Number(id) % 5];
 const yearLabel = year => `${year}${year === 1 ? 'st' : year === 2 ? 'nd' : year === 3 ? 'rd' : 'th'} year`;
+const peoplePath = () => `/users?${new URLSearchParams({ name: state.peopleQuery, year: state.peopleYear, course: state.peopleCourse })}`;
 
 async function loadState() {
   const { user } = await api('/auth/me');
@@ -85,7 +91,7 @@ async function loadState() {
     isStudent ? Promise.resolve({ stats: null }) : api('/stats'),
     isStudent ? api('/messages') : Promise.resolve({ messages: [] }),
     api('/notifications'),
-    isStudent ? api(`/users?name=${encodeURIComponent(state.peopleQuery)}`) : Promise.resolve({ users: [] }),
+    isStudent ? api(peoplePath()) : Promise.resolve({ users: [], courses: [], years: [] }),
   ]);
   const allSkills = [...new Map([...skillsResponse.skills, ...mineResponse.skills].map(skill => [skill.skill_id, skill])).values()];
   const skills = allSkills.map(skill => ({
@@ -126,6 +132,8 @@ async function loadState() {
   state.messages = messagesResponse.messages.map(message => ({ id: message.message_id, exchangeId: message.exchange_id, groupId: message.group_id, sender: message.sender_name, senderId: message.sender_id, body: message.body, createdAt: message.created_at }));
   state.notifications = notificationsResponse.notifications.map(item => ({ id: item.notification_id, kind: item.kind, body: item.body, referenceType: item.reference_type, referenceId: item.reference_id, readAt: item.read_at, createdAt: item.created_at }));
   state.people = peopleResponse.users.map(person => ({ id: person.user_id, name: person.full_name, course: person.course, year: person.year_level, listingCount: person.listing_count }));
+  state.peopleCourses = peopleResponse.courses;
+  state.peopleYears = peopleResponse.years;
   state.syncVersion = versionResponse.version;
   state.reviews = reviews;
   state.reports = reportsResponse.reports.map(report => ({ id: report.report_id, skillId: report.skill_id, reason: report.reason, reporter: report.reporter_name, status: report.status, date: dateLabel(report.created_at) }));
@@ -222,6 +230,10 @@ function shell() {
   const name = state.profile.name;
   const initials = name.split(' ').map(part => part[0]).join('');
   const nav = navItems();
+  const primaryPages = state.role === 'student' ? ['dashboard', 'discover', 'exchanges', 'messages'] : ['dashboard', 'discover', 'exchanges', 'calendar'];
+  const mobilePrimary = nav.filter(item => primaryPages.includes(item[0]));
+  const mobileMore = nav.filter(item => !primaryPages.includes(item[0]) && item[0] !== 'notifications');
+  const unreadCount = state.notifications.filter(item => !item.readAt).length;
   return `<div class="app-shell">
     <aside class="sidebar">
       <button class="brand" data-action="navigate" data-page="dashboard" aria-label="SkillSwap home"><span class="brand-mark">${icon('arrows-left-right')}</span><span>Skill<span class="brand-accent">Swap</span></span></button>
@@ -245,7 +257,9 @@ function shell() {
       </header>
       <main class="content" id="main-content">${pageContent()}</main>
     </div>
-    <nav class="bottom-nav" aria-label="Mobile navigation">${nav.map(item => navMarkup(item, true)).join('')}</nav>
+    ${state.mobileMenuOpen ? `<div class="mobile-menu-backdrop" data-action="close-mobile-menu"></div><nav class="mobile-more-menu" id="mobile-more-menu" aria-label="More pages">${mobileMore.map(([page, glyph, label]) => `<button class="mobile-more-item ${state.page === page ? 'active' : ''}" data-action="navigate" data-page="${page}">${icon(glyph)}<span>${label}</span></button>`).join('')}<button class="mobile-more-item" data-action="logout">${icon('sign-out')}<span>Sign out</span></button></nav>` : ''}
+    ${state.page !== 'notifications' && !state.mobileMenuOpen ? `<button class="notifications-fab" data-action="navigate" data-page="notifications" aria-label="Notifications${unreadCount ? ` (${unreadCount} unread)` : ''}">${icon('bell')}${unreadCount ? `<span class="fab-count">${unreadCount > 9 ? '9+' : unreadCount}</span>` : ''}</button>` : ''}
+    <nav class="bottom-nav" aria-label="Mobile navigation">${mobilePrimary.map(item => navMarkup(item, true)).join('')}<button class="nav-link mobile-link mobile-more-trigger ${state.mobileMenuOpen || !primaryPages.includes(state.page) ? 'active' : ''}" data-action="toggle-mobile-menu" aria-expanded="${state.mobileMenuOpen}" aria-controls="mobile-more-menu"><span class="nav-icon">${icon('menu')}</span><span>More</span></button></nav>
     ${state.modal ? modalMarkup() : ''}
     <div class="toast ${state.toast ? 'show' : ''}" role="status" aria-live="polite">${state.toast ? `${icon('check-circle')} ${safe(state.toast)}` : ''}</div>
   </div>`;
@@ -459,7 +473,9 @@ function messageBubble(message) {
 
 function peoplePage() {
   return `${pageHeader('FIND A STUDENT', 'Meet <em>people.</em>', 'Search students by name and explore what they share.')}
-    <label class="search-field people-search">${icon('magnifying-glass')}<input id="people-search" type="search" value="${safe(state.peopleQuery)}" placeholder="Search by name" aria-label="Search students by name"></label>
+    <div class="people-toolbar"><label class="search-field people-search">${icon('magnifying-glass')}<input id="people-search" type="search" value="${safe(state.peopleQuery)}" placeholder="Search by name" aria-label="Search students by name"></label>
+    <label class="people-filter">Year<select id="people-year" aria-label="Filter students by year"><option value="">All years</option>${state.peopleYears.map(year => `<option value="${year}" ${String(year) === state.peopleYear ? 'selected' : ''}>${yearLabel(year)}</option>`).join('')}</select></label>
+    <label class="people-filter">Course<select id="people-course" aria-label="Filter students by course"><option value="">All courses</option>${state.peopleCourses.map(course => `<option value="${safe(course)}" ${course === state.peopleCourse ? 'selected' : ''}>${safe(course)}</option>`).join('')}</select></label></div>
     <div class="list-heading"><h2>Students</h2><span id="people-count">${state.people.length} found</span></div>
     <div id="people-results" class="people-grid">${peopleResults()}</div>`;
 }
@@ -638,7 +654,9 @@ document.addEventListener('click', async event => {
       if (wrap.dataset.kind === 'user-role') await save(`/admin/users/${wrap.dataset.userId}`, 'PATCH', { role: value }, 'Role updated');
       break;
     }
-    case 'navigate': state.page = page; state.selectedGroupId = null; state.modal = null; render(); window.scrollTo(0, 0); break;
+    case 'navigate': state.page = page; state.selectedGroupId = null; state.modal = null; state.mobileMenuOpen = false; render(); window.scrollTo(0, 0); break;
+    case 'toggle-mobile-menu': state.mobileMenuOpen = !state.mobileMenuOpen; render(); break;
+    case 'close-mobile-menu': state.mobileMenuOpen = false; render(); break;
     case 'person-skills': state.query = name; state.page = 'discover'; render(); window.scrollTo(0, 0); break;
     case 'select-conversation': state.selectedConversationId = Number(id); render(); break;
     case 'read-all-notifications': await save('/notifications/read-all', 'POST', {}, 'Notifications marked read'); break;
@@ -731,13 +749,27 @@ document.addEventListener('click', async event => {
     case 'report-status': await save(`/reports/${id}/status`, 'PATCH', { status }, `Report ${status}`); break;
     case 'toggle-listing': { const skill = skillById(id); if (skill) await save(`/skills/${id}/moderation`, 'PATCH', { status: skill.status === 'hidden' ? 'active' : 'hidden' }, 'Listing updated'); break; }
     case 'toggle-user': { const user = state.users.find(item => item.id === Number(id)); if (user) await save(`/admin/users/${id}`, 'PATCH', { isActive: !user.active }, 'Account updated'); break; }
-    case 'logout': clearToken(); state.authenticated = false; state.authMode = 'login'; state.modal = null; state.selectedGroupId = null; state.selectedConversationId = null; state.chatDrafts = {}; render(); break;
+    case 'logout': clearToken(); state.authenticated = false; state.authMode = 'login'; state.modal = null; state.mobileMenuOpen = false; state.selectedGroupId = null; state.selectedConversationId = null; state.chatDrafts = {}; render(); break;
     case 'auth-login': state.authMode = 'login'; render(); break;
     case 'auth-register': state.authMode = 'register'; render(); break;
   }
 });
 
 let peopleSearchTimer;
+async function refreshPeople() {
+  const path = peoplePath();
+  try {
+    const result = await api(path);
+    if (state.page !== 'people' || path !== peoplePath()) return;
+    state.people = result.users.map(person => ({ id: person.user_id, name: person.full_name, course: person.course, year: person.year_level, listingCount: person.listing_count }));
+    state.peopleCourses = result.courses;
+    state.peopleYears = result.years;
+    const grid = document.querySelector('#people-results');
+    if (grid) grid.innerHTML = peopleResults();
+    const count = document.querySelector('#people-count');
+    if (count) count.textContent = `${state.people.length} found`;
+  } catch (error) { notify(error.message); }
+}
 document.addEventListener('input', event => {
   if (event.target.id === 'skill-search') {
     state.query = event.target.value;
@@ -748,21 +780,18 @@ document.addEventListener('input', event => {
   } else if (event.target.id === 'people-search') {
     state.peopleQuery = event.target.value;
     clearTimeout(peopleSearchTimer);
-    const query = state.peopleQuery;
-    peopleSearchTimer = setTimeout(async () => {
-      try {
-        const result = await api(`/users?name=${encodeURIComponent(query)}`);
-        if (query !== state.peopleQuery || state.page !== 'people') return;
-        state.people = result.users.map(person => ({ id: person.user_id, name: person.full_name, course: person.course, year: person.year_level, listingCount: person.listing_count }));
-        const grid = document.querySelector('#people-results');
-        if (grid) grid.innerHTML = peopleResults();
-        const count = document.querySelector('#people-count');
-        if (count) count.textContent = `${state.people.length} found`;
-      } catch (error) { notify(error.message); }
-    }, 180);
+    peopleSearchTimer = setTimeout(refreshPeople, 180);
   } else if (event.target.name === 'body' && event.target.closest('#conversation-message-form')) {
     state.chatDrafts[state.selectedConversationId] = event.target.value;
   }
+});
+
+document.addEventListener('change', event => {
+  if (event.target.id === 'people-year') state.peopleYear = event.target.value;
+  else if (event.target.id === 'people-course') state.peopleCourse = event.target.value;
+  else return;
+  clearTimeout(peopleSearchTimer);
+  refreshPeople();
 });
 
 document.addEventListener('submit', async event => {
@@ -814,7 +843,7 @@ document.addEventListener('submit', async event => {
 });
 
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape') { closeSelects(); if (state.modal) { state.modal = null; render(); } }
+  if (event.key === 'Escape') { closeSelects(); if (state.modal || state.mobileMenuOpen) { state.modal = null; state.mobileMenuOpen = false; render(); } }
 });
 
 document.addEventListener('scroll', closeSelects, true);

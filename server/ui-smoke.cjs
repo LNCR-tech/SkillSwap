@@ -66,6 +66,8 @@ async function main() {
   first.window.close();
 
   const partner = await request('POST', '/auth/register', null, { name: 'UI Smoke Partner', email: partnerEmail, password: 'SmokePass123!' });
+  await request('PUT', '/profile', token, { name: 'UI Smoke Student', course: 'Engineering', yearLevel: 2, bio: '' });
+  await request('PUT', '/profile', partner.token, { name: 'UI Smoke Partner', course: 'Computer Science', yearLevel: 3, bio: '' });
   const ownSkills = await request('GET', '/skills?mine=1', token);
   const skillId = ownSkills.skills.find(skill => skill.title === title).skill_id;
   const exchange = await request('POST', '/exchanges', partner.token, { skillId, message: 'Please teach me' });
@@ -86,6 +88,8 @@ async function main() {
   chat.dispatchEvent(new second.window.Event('submit', { bubbles: true, cancelable: true }));
   await until(() => !second.window.document.querySelector('#exchange-message-form'), 'saved chat message');
   second.window.document.querySelector('[data-page="messages"]').click();
+  assert.equal(second.window.document.querySelectorAll('.bottom-nav .mobile-link').length, 5, 'mobile navigation should have five tabs');
+  assert(second.window.document.querySelector('.notifications-fab'), 'floating notifications button missing');
   assert(second.window.document.querySelector('.inbox-contact')?.textContent.includes('UI Smoke Partner'));
   assert(second.window.document.querySelector('#conversation-messages')?.textContent.includes('Let us meet at the library'));
   const draft = second.window.document.querySelector('#conversation-message-form [name="body"]');
@@ -96,12 +100,26 @@ async function main() {
   assert.equal(second.window.document.querySelector('#conversation-message-form [name="body"]').value, 'A message still being drafted');
   draft.blur();
   await until(() => second.window.document.querySelector('#conversation-message-form [name="body"]')?.value === 'A message still being drafted', 'retained chat draft');
-  second.window.document.querySelector('[data-page="people"]').click();
+  second.window.document.querySelector('[data-action="toggle-mobile-menu"]').click();
+  assert(second.window.document.querySelector('.mobile-more-menu [data-page="people"]'), 'People missing from More menu');
+  second.window.document.querySelector('.mobile-more-menu [data-page="people"]').click();
   const peopleSearch = second.window.document.querySelector('#people-search');
   peopleSearch.value = 'UI Smoke Partner';
   peopleSearch.dispatchEvent(new second.window.Event('input', { bubbles: true }));
   await until(() => second.window.document.querySelector('#people-results')?.textContent.includes('UI Smoke Partner'), 'name search');
+  const yearFilter = second.window.document.querySelector('#people-year');
+  yearFilter.value = '3';
+  yearFilter.dispatchEvent(new second.window.Event('change', { bubbles: true }));
+  await until(() => second.window.document.querySelector('#people-results')?.textContent.includes('UI Smoke Partner'), 'year filter');
+  const courseFilter = second.window.document.querySelector('#people-course');
+  courseFilter.value = 'Computer Science';
+  courseFilter.dispatchEvent(new second.window.Event('change', { bubbles: true }));
+  await until(() => second.window.document.querySelector('#people-results')?.textContent.includes('UI Smoke Partner'), 'course filter');
+  yearFilter.value = '2';
+  yearFilter.dispatchEvent(new second.window.Event('change', { bubbles: true }));
+  await until(() => !second.window.document.querySelector('#people-results')?.textContent.includes('UI Smoke Partner'), 'combined filters');
   second.window.document.querySelector('[data-page="notifications"]').click();
+  assert(!second.window.document.querySelector('.notifications-fab'), 'floating bell should hide on Notifications page');
   assert(second.window.document.querySelector('.notification-item'), 'exchange notification missing');
   second.window.document.querySelector('[data-action="read-all-notifications"]')?.click();
   await until(() => !second.window.document.querySelector('[data-action="read-all-notifications"]'), 'read notifications');
