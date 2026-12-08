@@ -59,8 +59,8 @@ The repository's [Vercel configuration](../vercel.json) builds `frontend/dist` a
 
 To serve that API, keep PostgreSQL and `npm run dev:api` running, then start the tunnel under the same ngrok account with its assigned domain:
 
-```powershell
-ngrok http 3000 --url https://handprint-reload-ungodly.ngrok-free.dev
+```bash
+npm run tunnel:api
 ```
 
-Verify `https://handprint-reload-ungodly.ngrok-free.dev/api/health` before testing Vercel. Keep this ngrok domain pointed at port `3000`; running `ngrok http 5173` on the same dev domain would send Vercel's API requests to the website instead. The domain remains the same on restart, but the API is unavailable whenever the local backend, database, computer, or tunnel stops.
+The script checks API health, detects an already running tunnel, and starts `ngrok http 3000 --url https://handprint-reload-ungodly.ngrok-free.dev` when needed. Keep its terminal open. Verify `https://handprint-reload-ungodly.ngrok-free.dev/api/health` before testing Vercel. Keep this ngrok domain pointed at port `3000`; running `ngrok http 5173` on the same dev domain would send Vercel's API requests to the website instead. The domain remains the same on restart, but the API is unavailable whenever the local backend, database, computer, or tunnel stops.

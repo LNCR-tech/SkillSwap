@@ -7,6 +7,7 @@
     "dev": "node backend/scripts/dev.cjs",
     "dev:api": "npm run dev --workspace @skillswap/backend",
     "dev:web": "npm run dev --workspace @skillswap/frontend",
+    "tunnel:api": "node backend/scripts/start-ngrok.cjs",
     "seed:test": "npm run seed:test --workspace @skillswap/backend",
     "test:api": "node backend/tests/api-smoke.cjs",
     "test:ui": "npm run build && node backend/tests/ui-smoke.cjs",
