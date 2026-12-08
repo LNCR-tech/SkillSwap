@@ -18,4 +18,4 @@ See the [full setup guide](docs/README.md) for PostgreSQL setup, test commands, 
 
 Import the [Postman collection and local environment](docs/postman/README.md) to test the API.
 
-New team members can use the [role study guides](docs/roles/README.md) for Frontend Dev, Backend Dev, Tester, and Documentation.
+New team members can use the [detailed role cheat sheets](docs/roles/README.md) for Frontend Dev, Backend Dev, Tester, and Documentation. The [API cheat sheet](docs/API.md) lists every endpoint.

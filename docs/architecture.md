@@ -25,4 +25,6 @@ SkillSwap/
 
 The browser calls `/api` through Vite's development proxy. Express authenticates protected requests, passes them to route handlers, and returns JSON. Controllers call model methods; model SQL is parameterized and uses PostgreSQL transactions where a workflow changes multiple records. Vite builds static frontend files into `frontend/dist/`.
 
+The [API cheat sheet](API.md) lists every current route, request field, access rule, and response key. The [team cheat sheets](roles/README.md) trace each role's day-to-day work through this layout.
+
 The frontend is plain JavaScript. Its page rendering and UI state are in `frontend/src/main.js`; MVC refers to the backend organization rather than a separate client-side framework.

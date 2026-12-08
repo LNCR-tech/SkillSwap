@@ -1,5 +1,7 @@
 # Postman setup
 
+See the [API cheat sheet](../API.md) for the access level, input fields, response key, and workflow rule for every request.
+
 Import [SkillSwap.postman_collection.json](SkillSwap.postman_collection.json) and [SkillSwap.local.postman_environment.json](SkillSwap.local.postman_environment.json) into Postman. Select **SkillSwap Local** in the environment selector.
 
 1. Start PostgreSQL and run `npm run dev:api` from the repository root. The **Health** request should return `200` and `{"status":"ok","database":"connected"}`.

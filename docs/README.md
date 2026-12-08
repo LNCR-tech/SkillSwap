@@ -11,7 +11,7 @@ npm run dev
 
 Run the commands from the repository root. `npm run dev` starts the Express API (if port `3000` is not already running) and the Vite dev server together. You can also run `npm run dev:api` and `npm run dev:web` in separate terminals. Open the local URL printed by Vite, register a student account, and start sharing skills. New accounts begin with empty data. `npm run build` creates a static production bundle in `frontend/dist/`. See [the architecture guide](architecture.md) for the MVC folder structure.
 
-The [team study guides](roles/README.md) explain the Frontend Dev, Backend Dev, Tester, and Documentation assignments.
+The [team cheat sheets](roles/README.md) explain the Frontend Dev, Backend Dev, Tester, and Documentation assignments. The [API cheat sheet](API.md) lists all current endpoints.
 
 ## PostgreSQL database
 
