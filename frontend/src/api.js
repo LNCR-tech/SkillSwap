@@ -12,7 +12,7 @@ export async function api(path, { method = 'GET', body } = {}) {
       headers: {
         ...(getToken() ? { Authorization: `Bearer ${getToken()}` } : {}),
         ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
-        ...(location.hostname.endsWith('.ngrok-free.dev') ? { 'ngrok-skip-browser-warning': 'true' } : {}),
+        'ngrok-skip-browser-warning': 'true',
       },
       ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
     });

@@ -53,13 +53,8 @@ Keep PostgreSQL and `npm run dev` running (or `npm run dev:api` + `npm run dev:w
 
 On the host PC, find the Wi-Fi/Ethernet IPv4 address with `ipconfig` (or use the `Network:` URL printed by Vite), then open `http://<host-lan-ip>:5173/` or `http://<hostname>.local:5173/` from another device on the same network. If devices cannot connect, ensure Windows Defender Firewall allows inbound TCP connections for Node.js / port `5173` on your current network profile (`Public` or `Private`).
 
-## Remote testing with ngrok
+## Vercel frontend with ngrok API
 
-Keep PostgreSQL and `npm run dev:api` running. Start `ngrok http 5173`, copy the assigned hostname, and restart Vite with that exact hostname allowed:
+The repository's [Vercel configuration](../vercel.json) builds `frontend/dist` and rewrites `/api/*` to `https://handprint-reload-ungodly.ngrok-free.dev/api/*`. The browser stays on the Vercel website URL while Vercel forwards API requests to the fixed ngrok domain. The frontend code still uses relative `/api` calls.
 
-```powershell
-$env:__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS = 'your-assigned-host.ngrok-free.dev'
-npm run dev -- --host 127.0.0.1
-```
-
-Share the HTTPS URL printed by ngrok. The tunnel forwards the website and its proxied `/api` routes; PostgreSQL itself remains local. On ngrok's free tier, the first browser visit may show an ngrok warning page before the website.
+To serve that API, keep PostgreSQL and `npm run dev:api` running, then start `ngrok http 3000` under the same ngrok account. Verify `https://handprint-reload-ungodly.ngrok-free.dev/api/health` before testing Vercel. Keep this ngrok domain pointed at port `3000`; running `ngrok http 5173` on the same dev domain would send Vercel's API requests to the website instead. The domain remains the same on restart, but the API is unavailable whenever the local backend, database, computer, or tunnel stops.
