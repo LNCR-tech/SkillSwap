@@ -4,8 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite --host 0.0.0.0",
+    "dev": "node server/dev.cjs",
+    "dev:web": "vite --host 0.0.0.0",
     "dev:api": "node server/index.cjs",
+    "seed:test": "node server/seed-test-accounts.cjs",
     "test:api": "node server/api-smoke.cjs",
     "test:ui": "npm run build && node server/ui-smoke.cjs",
     "build": "vite build",

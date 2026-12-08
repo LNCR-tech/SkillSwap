@@ -6,11 +6,10 @@ A responsive student skill exchange website backed by Express and PostgreSQL. Ac
 
 ```bash
 npm install
-npm run dev:api
 npm run dev
 ```
 
-Run the API and Vite commands in separate terminals. Open the local URL printed by Vite, register a student account, and start sharing skills. New accounts begin with empty data. `npm run build` creates a static production bundle in `dist/`.
+`npm run dev` starts the Express API (if port `3000` is not already running) and the Vite dev server together. You can also run `npm run dev:api` and `npm run dev:web` in separate terminals. Open the local URL printed by Vite, register a student account, and start sharing skills. New accounts begin with empty data. `npm run build` creates a static production bundle in `dist/`.
 
 ## PostgreSQL database
 
@@ -43,6 +42,12 @@ npm run dev:api
 The API includes exchange chat and reviews, calendar sessions, group memberships and chat, notifications, student name search, and a bulk message endpoint. `GET /api/sync/version` gives the website a cheap way to detect database changes. `npm run test:api` runs an end-to-end API smoke flow against the configured database and removes its test records afterward. API requests enforce role, ownership, and status rules server-side.
 
 The Vite dev server proxies `/api` to the backend. The website loads its records from PostgreSQL and sends form and status changes through that proxy. The People page searches students by name, year, and course. Messages gathers exchange partners in one inbox, and Notifications shows requests, messages, circle activity, reviews, and session updates. On mobile, the bottom bar has five destinations, other pages sit under More, and Notifications uses a floating bell. An open tab checks for changes every two seconds and refreshes new data automatically; it preserves text being typed. Sign in persists for the browser tab; signing out clears the session token. Run `npm run test:api` for the API flow and `npm run test:ui` for the website persistence and live refresh flow. Both tests remove their own records afterward.
+
+## Local network (LAN) testing
+
+Keep PostgreSQL and `npm run dev` running (or `npm run dev:api` + `npm run dev:web`). Vite binds to `0.0.0.0:5173` and proxies `/api` to the local Express server, so other devices on the same Wi-Fi/network only need access to port `5173` (or `4173` when using `npm run build` and `npm run preview`).
+
+On the host PC, find the Wi-Fi/Ethernet IPv4 address with `ipconfig` (or use the `Network:` URL printed by Vite), then open `http://<host-lan-ip>:5173/` or `http://<hostname>.local:5173/` from another device on the same network. If devices cannot connect, ensure Windows Defender Firewall allows inbound TCP connections for Node.js / port `5173` on your current network profile (`Public` or `Private`).
 
 ## Remote testing with ngrok
 

@@ -55,8 +55,25 @@ CREATE TABLE IF NOT EXISTS skillswap_schema.student_profiles (
 
 CREATE TABLE IF NOT EXISTS skillswap_schema.categories (
     category_id   INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    category_name VARCHAR(100) NOT NULL UNIQUE
+    category_name VARCHAR(100) NOT NULL UNIQUE,
+    people_count  INTEGER      NOT NULL DEFAULT 0,
+    CONSTRAINT chk_categories_people_count CHECK (people_count >= 0)
 );
+
+ALTER TABLE skillswap_schema.categories
+    ADD COLUMN IF NOT EXISTS people_count INTEGER NOT NULL DEFAULT 0;
+
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint
+        WHERE conname = 'chk_categories_people_count'
+          AND conrelid = 'skillswap_schema.categories'::regclass
+    ) THEN
+        ALTER TABLE skillswap_schema.categories
+            ADD CONSTRAINT chk_categories_people_count CHECK (people_count >= 0);
+    END IF;
+END $$;
 
 CREATE TABLE IF NOT EXISTS skillswap_schema.skill_posts (
     skill_id    INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -340,3 +357,38 @@ BEGIN
                        'notify_' || table_name, CASE WHEN table_name IN ('messages','exchange_reviews') THEN 'INSERT' ELSE 'INSERT OR UPDATE' END, table_name);
     END LOOP;
 END $$;
+
+-- Keep categories.people_count aligned with how many active skill listings chose each category.
+CREATE OR REPLACE FUNCTION skillswap_schema.sync_category_people_count() RETURNS trigger
+LANGUAGE plpgsql AS $$
+BEGIN
+    IF TG_OP = 'UPDATE'
+       AND NEW.category_id IS NOT DISTINCT FROM OLD.category_id
+       AND NEW.status IS NOT DISTINCT FROM OLD.status THEN
+        RETURN NULL;
+    END IF;
+
+    UPDATE skillswap_schema.categories c
+    SET people_count = (
+        SELECT COUNT(*)::int
+        FROM skillswap_schema.skill_posts sp
+        WHERE sp.category_id = c.category_id AND sp.status = 'active'
+    )
+    WHERE c.category_id IN (
+        CASE WHEN TG_OP IN ('UPDATE', 'DELETE') THEN OLD.category_id END,
+        CASE WHEN TG_OP IN ('INSERT', 'UPDATE') THEN NEW.category_id END
+    );
+    RETURN NULL;
+END $$;
+
+DROP TRIGGER IF EXISTS category_people_count_skill_posts ON skillswap_schema.skill_posts;
+CREATE TRIGGER category_people_count_skill_posts
+    AFTER INSERT OR UPDATE OR DELETE ON skillswap_schema.skill_posts
+    FOR EACH ROW EXECUTE FUNCTION skillswap_schema.sync_category_people_count();
+
+UPDATE skillswap_schema.categories c
+SET people_count = (
+    SELECT COUNT(*)::int
+    FROM skillswap_schema.skill_posts sp
+    WHERE sp.category_id = c.category_id AND sp.status = 'active'
+);
