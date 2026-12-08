@@ -1,0 +1,25 @@
+module.exports = (api, controller) => {
+  api.get('/sync/version', controller.getSyncVersion);
+  api.get('/users', controller.getUsers);
+  api.get('/notifications', controller.getNotifications);
+  api.patch('/notifications/:id/read', controller.patchNotificationsByIdRead);
+  api.post('/notifications/read-all', controller.postNotificationsReadAll);
+  api.get('/profile', controller.getProfile);
+  api.put('/profile', controller.putProfile);
+  api.get('/categories', controller.getCategories);
+  api.get('/skills', controller.getSkills);
+  api.get('/skills/:id', controller.getSkillsById);
+  api.post('/skills', controller.postSkills);
+  api.put('/skills/:id', controller.putSkillsById);
+  api.delete('/skills/:id', controller.deleteSkillsById);
+  api.patch('/skills/:id/moderation', controller.patchSkillsByIdModeration);
+  api.get('/exchanges', controller.getExchanges);
+  api.post('/exchanges', controller.postExchanges);
+  api.patch('/exchanges/:id/status', controller.patchExchangesByIdStatus);
+  api.post('/reports', controller.postReports);
+  api.get('/reports', controller.getReports);
+  api.patch('/reports/:id/status', controller.patchReportsByIdStatus);
+  api.get('/admin/users', controller.getAdminUsers);
+  api.get('/stats', controller.getStats);
+  api.patch('/admin/users/:id', controller.patchAdminUsersById);
+};

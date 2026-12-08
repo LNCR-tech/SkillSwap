@@ -1,5 +1,5 @@
 const bcrypt = require('bcryptjs');
-const { pool } = require('./db.cjs');
+const { pool } = require('../src/models/db.cjs');
 
 async function main() {
   const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();

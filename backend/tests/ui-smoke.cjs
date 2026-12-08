@@ -3,14 +3,14 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { JSDOM } = require('jsdom');
-const { pool } = require('./db.cjs');
+const { pool } = require('../src/models/db.cjs');
 
 const origin = 'http://127.0.0.1:5173';
 const email = `ui-smoke-${crypto.randomUUID().slice(0, 8)}@example.invalid`;
 const partnerEmail = `ui-smoke-partner-${crypto.randomUUID().slice(0, 8)}@example.invalid`;
 const title = `UI smoke skill ${crypto.randomUUID().slice(0, 8)}`;
-const bundle = fs.readdirSync(path.join(__dirname, '..', 'dist', 'assets')).find(name => /^index-.*\.js$/.test(name));
-const script = fs.readFileSync(path.join(__dirname, '..', 'dist', 'assets', bundle), 'utf8');
+const bundle = fs.readdirSync(path.join(__dirname, '..', '..', 'frontend', 'dist', 'assets')).find(name => /^index-.*\.js$/.test(name));
+const script = fs.readFileSync(path.join(__dirname, '..', '..', 'frontend', 'dist', 'assets', bundle), 'utf8');
 let userId;
 
 async function request(method, endpoint, token, body) {

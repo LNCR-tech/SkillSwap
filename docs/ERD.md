@@ -1,7 +1,7 @@
 # SkillSwap — Database ERD
 
 Entity relationship diagram for `skillswap_db.skillswap_schema` (PostgreSQL 18, 11 tables).
-Implemented in [database.sql](database.sql).
+Implemented in [database.sql](../backend/database/database.sql).
 
 ```mermaid
 erDiagram

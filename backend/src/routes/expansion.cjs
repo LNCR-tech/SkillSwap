@@ -1,0 +1,20 @@
+module.exports = (api, controller) => {
+  api.get('/exchanges/:id/messages', controller.getExchangesByIdMessages);
+  api.get('/messages', controller.getMessages);
+  api.post('/exchanges/:id/messages', controller.postExchangesByIdMessages);
+  api.post('/exchanges/:id/review', controller.postExchangesByIdReview);
+  api.get('/users/:id/reviews', controller.getUsersByIdReviews);
+  api.get('/calendar', controller.getCalendar);
+  api.post('/exchanges/:id/sessions', controller.postExchangesByIdSessions);
+  api.post('/groups/:id/sessions', controller.postGroupsByIdSessions);
+  api.patch('/sessions/:id', controller.patchSessionsById);
+  api.get('/groups', controller.getGroups);
+  api.post('/groups', controller.postGroups);
+  api.get('/groups/:id', controller.getGroupsById);
+  api.post('/groups/:id/join', controller.postGroupsByIdJoin);
+  api.post('/groups/:id/leave', controller.postGroupsByIdLeave);
+  api.patch('/groups/:id', controller.patchGroupsById);
+  api.delete('/groups/:id/members/:userId', controller.deleteGroupsByIdMembersByUserId);
+  api.get('/groups/:id/messages', controller.getGroupsByIdMessages);
+  api.post('/groups/:id/messages', controller.postGroupsByIdMessages);
+};

@@ -1,5 +1,5 @@
 const bcrypt = require('bcryptjs');
-const { pool, transaction } = require('./db.cjs');
+const { pool, transaction } = require('../src/models/db.cjs');
 
 const ACCOUNTS = [
   {

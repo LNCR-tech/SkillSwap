@@ -1,29 +1,16 @@
 {
-  "name": "skillswap-mockup",
+  "name": "skillswap",
   "version": "1.0.0",
   "private": true,
-  "type": "module",
+  "workspaces": ["backend", "frontend"],
   "scripts": {
-    "dev": "node server/dev.cjs",
-    "dev:web": "vite --host 0.0.0.0",
-    "dev:api": "node server/index.cjs",
-    "seed:test": "node server/seed-test-accounts.cjs",
-    "test:api": "node server/api-smoke.cjs",
-    "test:ui": "npm run build && node server/ui-smoke.cjs",
-    "build": "vite build",
-    "preview": "vite preview --host 0.0.0.0"
-  },
-  "dependencies": {
-    "@fontsource/dm-sans": "^5.2.8",
-    "bcryptjs": "^3.0.3",
-    "dotenv": "^18.0.10",
-    "express": "^5.3.0",
-    "jsonwebtoken": "^9.0.3",
-    "lucide": "^1.86.0",
-    "pg": "^8.23.1"
-  },
-  "devDependencies": {
-    "jsdom": "^31.0.1",
-    "vite": "^7.2.0"
+    "dev": "node backend/scripts/dev.cjs",
+    "dev:api": "npm run dev --workspace @skillswap/backend",
+    "dev:web": "npm run dev --workspace @skillswap/frontend",
+    "seed:test": "npm run seed:test --workspace @skillswap/backend",
+    "test:api": "node backend/tests/api-smoke.cjs",
+    "test:ui": "npm run build && node backend/tests/ui-smoke.cjs",
+    "build": "npm run build --workspace @skillswap/frontend",
+    "preview": "npm run preview --workspace @skillswap/frontend"
   }
 }

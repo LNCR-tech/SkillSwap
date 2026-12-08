@@ -337,6 +337,8 @@ Interface direction: simple, responsive layout with readable forms, clear button
 
 ## 13. Initial folder structure
 
+This section records the original proposed layout. The implemented MVC layout is documented in [architecture.md](architecture.md).
+
 ```text
 skillswap/
 ├── src/

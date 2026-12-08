@@ -5,7 +5,9 @@ require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 
 const host = process.env.HOST || '127.0.0.1';
 const port = Number(process.env.PORT || 3000);
-const viteEntry = path.join(__dirname, '..', 'node_modules', 'vite', 'bin', 'vite.js');
+const projectRoot = path.join(__dirname, '..', '..');
+const frontendRoot = path.join(projectRoot, 'frontend');
+const viteEntry = path.join(projectRoot, 'node_modules', 'vite', 'bin', 'vite.js');
 
 function isPortOpen(targetHost, targetPort) {
   return new Promise(resolve => {
@@ -48,7 +50,7 @@ async function main() {
   if (apiRunning) {
     console.log(`SkillSwap API already running at http://${host}:${port}`);
   } else {
-    const apiChild = spawn(process.execPath, [path.join(__dirname, 'index.cjs')], { stdio: 'inherit' });
+    const apiChild = spawn(process.execPath, [path.join(__dirname, '..', 'src', 'index.cjs')], { stdio: 'inherit' });
     children.push(apiChild);
     apiChild.on('exit', code => {
       if (!shuttingDown) shutdown(code ?? 1);
@@ -58,7 +60,7 @@ async function main() {
 
   const extraArgs = process.argv.slice(2);
   const viteArgs = [viteEntry, ...extraArgs];
-  const viteChild = spawn(process.execPath, viteArgs, { stdio: 'inherit' });
+  const viteChild = spawn(process.execPath, viteArgs, { stdio: 'inherit', cwd: frontendRoot });
   children.push(viteChild);
   viteChild.on('exit', code => {
     if (!shuttingDown) shutdown(code ?? 0);

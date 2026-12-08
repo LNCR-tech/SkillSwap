@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const bcrypt = require('bcryptjs');
-const { pool } = require('./db.cjs');
+const { pool } = require('../src/models/db.cjs');
 
 const base = process.env.API_URL || 'http://127.0.0.1:3000';
 const suffix = crypto.randomUUID().slice(0, 8);

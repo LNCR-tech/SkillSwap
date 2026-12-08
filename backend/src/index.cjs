@@ -1,5 +1,5 @@
 const app = require('./app.cjs');
-const { pool } = require('./db.cjs');
+const { pool } = require('./models/db.cjs');
 const port = Number(process.env.PORT || 3000);
 const host = process.env.HOST || '127.0.0.1';
 
