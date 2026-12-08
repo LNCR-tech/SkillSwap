@@ -57,4 +57,10 @@ On the host PC, find the Wi-Fi/Ethernet IPv4 address with `ipconfig` (or use the
 
 The repository's [Vercel configuration](../vercel.json) builds `frontend/dist` and rewrites `/api/*` to `https://handprint-reload-ungodly.ngrok-free.dev/api/*`. The browser stays on the Vercel website URL while Vercel forwards API requests to the fixed ngrok domain. The frontend code still uses relative `/api` calls.
 
-To serve that API, keep PostgreSQL and `npm run dev:api` running, then start `ngrok http 3000` under the same ngrok account. Verify `https://handprint-reload-ungodly.ngrok-free.dev/api/health` before testing Vercel. Keep this ngrok domain pointed at port `3000`; running `ngrok http 5173` on the same dev domain would send Vercel's API requests to the website instead. The domain remains the same on restart, but the API is unavailable whenever the local backend, database, computer, or tunnel stops.
+To serve that API, keep PostgreSQL and `npm run dev:api` running, then start the tunnel under the same ngrok account with its assigned domain:
+
+```powershell
+ngrok http 3000 --url https://handprint-reload-ungodly.ngrok-free.dev
+```
+
+Verify `https://handprint-reload-ungodly.ngrok-free.dev/api/health` before testing Vercel. Keep this ngrok domain pointed at port `3000`; running `ngrok http 5173` on the same dev domain would send Vercel's API requests to the website instead. The domain remains the same on restart, but the API is unavailable whenever the local backend, database, computer, or tunnel stops.
