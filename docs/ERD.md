@@ -1,6 +1,6 @@
 # SkillSwap — Database ERD
 
-Entity relationship diagram for `skillswap_db.skillswap_schema` (PostgreSQL 18, 11 tables).
+Entity relationship diagram for the 12 application tables in `skillswap_db.skillswap_schema` (PostgreSQL 18). The separate `sync_state` infrastructure table is described below.
 Implemented in [database.sql](../backend/database/database.sql).
 
 ```mermaid
@@ -26,6 +26,8 @@ erDiagram
     EXCHANGE_REQUESTS ||--o{ SESSIONS : schedules
     STUDY_GROUPS ||--o{ SESSIONS : schedules
     APP_USERS ||--o{ SESSIONS : proposes
+    APP_USERS ||--o{ NOTIFICATIONS : receives
+    APP_USERS o|--o{ NOTIFICATIONS : triggers
 
     APP_USERS {
         integer user_id PK
@@ -122,6 +124,17 @@ erDiagram
         varchar status
         timestamptz created_at
     }
+    NOTIFICATIONS {
+        integer notification_id PK
+        integer user_id FK
+        integer actor_id FK
+        varchar kind
+        text body
+        varchar reference_type
+        integer reference_id
+        timestamptz read_at
+        timestamptz created_at
+    }
 ```
 
 ## Cardinality legend
@@ -134,6 +147,8 @@ erDiagram
 
 ## Notes
 
+- `sync_state` has one row containing a version number and update time. Database triggers advance the version when tracked data changes; the website checks it for refresh. It has no foreign-key relationship to the application tables, so it is omitted from the diagram.
+- `notifications.user_id` identifies the recipient. `actor_id` is optional; `reference_type` and `reference_id` describe related activity but are not foreign keys.
 - `app_users` → `student_profiles`: one optional profile per user (`user_id` UNIQUE).
 - `app_users` → `exchange_requests`: two roles via `sender_id` and `receiver_id`; `CHECK (sender_id <> receiver_id)`.
 - `skill_posts` → `exchange_requests`: `skill_id` is the required target listing; `offered_skill_id` is the optional reciprocal offer.

@@ -11,6 +11,8 @@ npm run dev
 
 Run the commands from the repository root. `npm run dev` starts the Express API (if port `3000` is not already running) and the Vite dev server together. You can also run `npm run dev:api` and `npm run dev:web` in separate terminals. Open the local URL printed by Vite, register a student account, and start sharing skills. New accounts begin with empty data. `npm run build` creates a static production bundle in `frontend/dist/`. See [the architecture guide](architecture.md) for the MVC folder structure.
 
+The [team study guides](roles/README.md) explain the Frontend Dev, Backend Dev, Tester, and Documentation assignments.
+
 ## PostgreSQL database
 
 The [database setup](../backend/database/database.sql) creates `skillswap_db` and its `skillswap_schema`, including tables for exchange chat, reviews, sessions, study circles, memberships, notifications, and change tracking. PostgreSQL 18 is installed locally; connect in pgAdmin 4 with host `127.0.0.1`, port `5432`, maintenance database `skillswap_db`, and username `postgres`. Enter the local PostgreSQL password when prompted.

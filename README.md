@@ -17,3 +17,5 @@ SkillSwap is a student skill exchange website with an Express API and PostgreSQL
 See the [full setup guide](docs/README.md) for PostgreSQL setup, test commands, and remote testing.
 
 Import the [Postman collection and local environment](docs/postman/README.md) to test the API.
+
+New team members can use the [role study guides](docs/roles/README.md) for Frontend Dev, Backend Dev, Tester, and Documentation.

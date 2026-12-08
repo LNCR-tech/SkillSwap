@@ -1,0 +1,12 @@
+# SkillSwap team study guides
+
+These guides describe the **development assignments** for this codebase. They are different from the application's `student`, `moderator`, and `admin` accounts.
+
+| Assignment | Guide | Main responsibility |
+|---|---|---|
+| Frontend developer | [Frontend Dev](frontend-dev.md) | Browser pages, interactions, responsive layout, and API use |
+| Backend developer | [Backend Dev](backend-dev.md) | Express routes, rules, authentication, SQL, and PostgreSQL |
+| Tester | [Tester](tester.md) | Repeatable checks, role and edge cases, and bug reports |
+| Documentation | [Documentation](documentation.md) | Accurate setup, API, database, and user guidance |
+
+Start with the [architecture overview](../architecture.md), then follow your role guide. Everyone should know the [local setup](../README.md) and the [Postman collection](../postman/README.md). The [project plan](../SkillSwap_Project_Plan.md) records earlier proposals; use the running code and current setup guide when they differ.
