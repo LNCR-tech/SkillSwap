@@ -35,6 +35,12 @@ async function cleanup() {
 }
 
 async function main() {
+  const health = await request('GET', '/health', null, null, 200);
+  assert.equal(health.database, 'connected');
+  const missingToken = await request('GET', '/auth/me', null, null, 401);
+  assert.equal(typeof missingToken.error, 'string');
+  const badLogin = await request('POST', '/auth/login', null, { email: 'missing@example.invalid', password: 'WrongPass123!' }, 401);
+  assert.equal(typeof badLogin.error, 'string');
   const host = await request('POST', '/auth/register', null, { name: 'Smoke Host', email: `smoke-host-${suffix}@example.invalid`, password: 'SmokePass123!' }, 201);
   created.users.push(host.user.user_id);
   const partner = await request('POST', '/auth/register', null, { name: 'Smoke Partner', email: `smoke-partner-${suffix}@example.invalid`, password: 'SmokePass123!' }, 201);
@@ -60,6 +66,8 @@ async function main() {
   const users = await request('GET', '/admin/users', administrator.token, null, 200);
   assert(users.users.some(user => user.user_id === host.user.user_id));
   await request('PUT', '/profile', host.token, { name: 'Smoke Host', course: 'Engineering', yearLevel: 2, bio: 'Test profile' }, 200);
+  const profile = await request('GET', '/profile', host.token, null, 200);
+  assert.equal(profile.profile.course, 'Engineering');
   const filteredPeople = await request('GET', '/users?name=Smoke%20Host&year=2&course=Engineering', partner.token, null, 200);
   assert(filteredPeople.users.some(user => user.user_id === host.user.user_id));
   assert(filteredPeople.courses.includes('Engineering'));
@@ -71,13 +79,27 @@ async function main() {
   assert(categories.categories.some(item => item.category_name === 'Engineering'));
   const skill = await request('POST', '/skills', partner.token, { title: 'Test robotics', description: 'Build a sensor', category: 'Engineering', type: 'offer' }, 201);
   created.skills.push(skill.skill.skill_id);
+  const updatedSkill = await request('PUT', `/skills/${skill.skill.skill_id}`, partner.token, { title: 'Test robotics updated', description: 'Build a sensor', category: 'Engineering', type: 'offer' }, 200);
+  assert.equal(updatedSkill.skill.title, 'Test robotics updated');
+  const mine = await request('GET', '/skills?mine=1', partner.token, null, 200);
+  assert(mine.skills.some(item => item.skill_id === skill.skill.skill_id));
+  const browsed = await request('GET', '/skills?category=Engineering&type=offer&q=robotics', host.token, null, 200);
+  assert(browsed.skills.some(item => item.skill_id === skill.skill.skill_id));
+  await request('PATCH', `/skills/${skill.skill.skill_id}/moderation`, administrator.token, { status: 'hidden' }, 200);
+  await request('GET', `/skills/${skill.skill.skill_id}`, host.token, null, 404);
+  await request('PATCH', `/skills/${skill.skill.skill_id}/moderation`, administrator.token, { status: 'active' }, 200);
   const listing = await request('GET', `/skills/${skill.skill.skill_id}`, host.token, null, 200);
-  assert.equal(listing.skill.title, 'Test robotics');
+  assert.equal(listing.skill.title, 'Test robotics updated');
+  const disposableSkill = await request('POST', '/skills', host.token, { title: 'Temporary listing', description: 'Delete me', category: 'Engineering', type: 'offer' }, 201);
+  const deletedSkill = await request('DELETE', `/skills/${disposableSkill.skill.skill_id}`, host.token, null, 200);
+  assert.equal(deletedSkill.status, 'deleted');
   const report = await request('POST', '/reports', host.token, { skillId: skill.skill.skill_id, reason: 'Smoke test report' }, 201);
   const reports = await request('GET', '/reports', administrator.token, null, 200);
   assert(reports.reports.some(item => item.report_id === report.report.report_id));
   await request('PATCH', `/reports/${report.report.report_id}/status`, administrator.token, { status: 'resolved' }, 200);
   const exchange = await request('POST', '/exchanges', host.token, { skillId: skill.skill.skill_id, message: 'Can we learn together?' }, 201);
+  const exchanges = await request('GET', '/exchanges', host.token, null, 200);
+  assert(exchanges.exchanges.some(item => item.request_id === exchange.exchange.request_id));
   const incoming = await request('GET', '/notifications', partner.token, null, 200);
   assert(incoming.notifications.some(item => item.reference_id === exchange.exchange.request_id && item.kind === 'exchange'));
   const unread = incoming.notifications.find(item => item.reference_id === exchange.exchange.request_id);
@@ -86,7 +108,7 @@ async function main() {
   created.exchanges.push(exchange.exchange.request_id);
   await request('POST', `/exchanges/${exchange.exchange.request_id}/messages`, host.token, { body: 'Too early' }, 409);
   await request('PATCH', `/exchanges/${exchange.exchange.request_id}/status`, partner.token, { status: 'accepted' }, 200);
-  await request('POST', `/exchanges/${exchange.exchange.request_id}/messages`, host.token, { body: 'Hello partner' }, 201);
+  const sentMessage = await request('POST', `/exchanges/${exchange.exchange.request_id}/messages`, host.token, { body: 'Hello partner' }, 201);
   const messages = await request('GET', `/exchanges/${exchange.exchange.request_id}/messages`, partner.token, null, 200);
   assert.equal(messages.messages.length, 1);
   const inbox = await request('GET', '/messages', partner.token, null, 200);
@@ -108,12 +130,42 @@ async function main() {
   assert.equal(reviews.average, 5);
   const group = await request('POST', '/groups', host.token, { title: 'Sensor circle', description: 'Build together', category: 'Engineering', capacity: 2 }, 201);
   created.groups.push(group.group.group_id);
+  const groups = await request('GET', '/groups', host.token, null, 200);
+  assert(groups.groups.some(item => item.group_id === group.group.group_id));
+  const circle = await request('GET', `/groups/${group.group.group_id}`, host.token, null, 200);
+  assert.equal(circle.group.title, 'Sensor circle');
+  const renamedCircle = await request('PATCH', `/groups/${group.group.group_id}`, host.token, { title: 'Sensor circle updated' }, 200);
+  assert.equal(renamedCircle.group.title, 'Sensor circle updated');
   await request('POST', `/groups/${group.group.group_id}/join`, partner.token, {}, 201);
   await request('POST', `/groups/${group.group.group_id}/join`, stranger.token, {}, 409);
+  await request('POST', `/groups/${group.group.group_id}/leave`, partner.token, {}, 200);
+  await request('POST', `/groups/${group.group.group_id}/join`, partner.token, {}, 201);
+  await request('DELETE', `/groups/${group.group.group_id}/members/${partner.user.user_id}`, host.token, null, 200);
+  await request('POST', `/groups/${group.group.group_id}/join`, partner.token, {}, 201);
   await request('POST', `/groups/${group.group.group_id}/messages`, partner.token, { body: 'Hi circle' }, 201);
   const groupMessages = await request('GET', `/groups/${group.group.group_id}/messages`, host.token, null, 200);
   assert.equal(groupMessages.messages.length, 1);
   await request('POST', `/groups/${group.group.group_id}/sessions`, host.token, { startAt: start, endAt: end, mode: 'in_person', location: 'Lab' }, 201);
+  const closedCircle = await request('PATCH', `/groups/${group.group.group_id}`, host.token, { status: 'closed' }, 200);
+  assert.equal(closedCircle.group.status, 'closed');
+  const archivedCircle = await request('PATCH', `/groups/${group.group.group_id}`, administrator.token, { status: 'archived' }, 200);
+  assert.equal(archivedCircle.group.status, 'archived');
+  const stats = await request('GET', '/stats', administrator.token, null, 200);
+  assert(Number(stats.stats.users) >= 4);
+  const changedUser = await request('PATCH', `/admin/users/${stranger.user.user_id}`, administrator.token, { role: 'moderator' }, 200);
+  assert.equal(changedUser.user.role, 'moderator');
+  if (process.env.API_SAMPLE_JSON === '1') {
+    console.log('API JSON samples from temporary test accounts:');
+    console.log(JSON.stringify([
+      { method: 'GET', path: '/api/health', response: health },
+      { method: 'GET', path: '/api/auth/me', expectedStatus: 401, response: missingToken },
+      { method: 'POST', path: '/api/skills', request: { title: 'Test robotics', description: 'Build a sensor', category: 'Engineering', type: 'offer' }, response: skill },
+      { method: 'POST', path: '/api/exchanges', request: { skillId: skill.skill.skill_id, message: 'Can we learn together?' }, response: exchange },
+      { method: 'POST', path: `/api/exchanges/${exchange.exchange.request_id}/messages`, request: { body: 'Hello partner' }, response: sentMessage },
+      { method: 'GET', path: `/api/exchanges/${exchange.exchange.request_id}/messages`, response: messages },
+      { method: 'GET', path: '/api/notifications', response: { notifications: incoming.notifications.filter(item => item.reference_id === exchange.exchange.request_id) } },
+    ], null, 2));
+  }
   console.log('API smoke flow passed');
 }
 

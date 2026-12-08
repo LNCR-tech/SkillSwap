@@ -174,3 +174,25 @@ The exchange must still be accepted or the circle still open when changing a ses
 7. Check `GET /api/notifications`, `GET /api/calendar`, and `GET /api/users/:id/reviews`.
 
 For a runnable example with temporary accounts and automatic cleanup, read [the API smoke test](../backend/tests/api-smoke.cjs). For manual requests, import the [Postman files](postman/README.md). Do not put a real password or JWT in tracked documents.
+
+## Verify the live API
+
+With PostgreSQL and the backend running, run the complete smoke flow from the repository root:
+
+```powershell
+npm run test:api
+```
+
+To print example request and response JSON from temporary test accounts:
+
+```powershell
+$env:API_SAMPLE_JSON='1'; npm run test:api
+```
+
+To run the same flow through the public ngrok tunnel, start `npm run tunnel:api` in another terminal and run:
+
+```powershell
+$env:API_URL='https://handprint-reload-ungodly.ngrok-free.dev'; npm run test:api
+```
+
+The test checks all 45 registered routes and expected error responses, including sending a message with `POST /api/exchanges/:id/messages` and receiving it with `GET /api/exchanges/:id/messages`. It removes its temporary accounts and records afterward. The printed IDs and timestamps change on every run.
