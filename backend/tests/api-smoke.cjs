@@ -18,6 +18,17 @@ async function request(method, path, token, body, expected) {
   return result;
 }
 
+async function requestImage(path, token, bytes, expected) {
+  const response = await fetch(base + '/api' + path, {
+    method: 'PUT',
+    headers: { authorization: 'Bearer ' + token, 'content-type': 'image/png' },
+    body: bytes,
+  });
+  const result = await response.json();
+  assert.equal(response.status, expected, JSON.stringify(result));
+  return result;
+}
+
 async function cleanup() {
   if (!created.users.length) return;
   const ids = created.users;
@@ -45,6 +56,21 @@ async function main() {
   created.users.push(host.user.user_id);
   const partner = await request('POST', '/auth/register', null, { name: 'Smoke Partner', email: `smoke-partner-${suffix}@example.invalid`, password: 'SmokePass123!' }, 201);
   created.users.push(partner.user.user_id);
+  const imageBytes = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScL/nwAAAABJRU5ErkJggg==', 'base64');
+  const avatarSaved = await requestImage('/profile/avatar', host.token, imageBytes, 200);
+  assert.equal(avatarSaved.hasAvatar, true);
+  const avatarResponse = await fetch(base + '/api/users/' + host.user.user_id + '/avatar');
+  assert.equal(avatarResponse.status, 200);
+  assert.equal(avatarResponse.headers.get('content-type'), 'image/png');
+  assert(Buffer.from(await avatarResponse.arrayBuffer()).equals(imageBytes));
+  const directSent = await request('POST', '/users/' + partner.user.user_id + '/messages', host.token, { body: 'Hello before our exchange' }, 201);
+  const directReceived = await request('GET', '/users/' + host.user.user_id + '/messages', partner.token, null, 200);
+  assert(directReceived.messages.some(message => message.message_id === directSent.message.message_id));
+  const directInbox = await request('GET', '/messages', partner.token, null, 200);
+  assert(directInbox.messages.some(message => message.message_id === directSent.message.message_id));
+  const avatarRemoved = await request('DELETE', '/profile/avatar', host.token, null, 200);
+  assert.equal(avatarRemoved.hasAvatar, false);
+  await request('GET', '/users/' + host.user.user_id + '/avatar', null, null, 404);
   const stranger = await request('POST', '/auth/register', null, { name: 'Smoke Stranger', email: `smoke-stranger-${suffix}@example.invalid`, password: 'SmokePass123!' }, 201);
   created.users.push(stranger.user.user_id);
   const adminHash = await bcrypt.hash('SmokeAdmin123!', 12);
@@ -70,6 +96,7 @@ async function main() {
   assert.equal(profile.profile.course, 'Engineering');
   const filteredPeople = await request('GET', '/users?name=Smoke%20Host&year=2&course=Engineering', partner.token, null, 200);
   assert(filteredPeople.users.some(user => user.user_id === host.user.user_id));
+  assert.equal(filteredPeople.users.find(user => user.user_id === host.user.user_id).has_avatar, false);
   assert(filteredPeople.courses.includes('Engineering'));
   assert(filteredPeople.years.includes(2));
   const otherYear = await request('GET', '/users?name=Smoke%20Host&year=3', partner.token, null, 200);
@@ -128,6 +155,8 @@ async function main() {
   await request('POST', `/exchanges/${exchange.exchange.request_id}/review`, host.token, { rating: 4 }, 409);
   const reviews = await request('GET', `/users/${partner.user.user_id}/reviews`, host.token, null, 200);
   assert.equal(reviews.average, 5);
+  const ratedPartner = await request('GET', '/users?name=Smoke%20Partner', host.token, null, 200);
+  assert.equal(ratedPartner.users.find(user => user.user_id === partner.user.user_id).average_rating, 5);
   const group = await request('POST', '/groups', host.token, { title: 'Sensor circle', description: 'Build together', category: 'Engineering', capacity: 2 }, 201);
   created.groups.push(group.group.group_id);
   const groups = await request('GET', '/groups', host.token, null, 200);

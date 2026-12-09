@@ -1,10 +1,15 @@
-module.exports = (api, controller) => {
+const express = require('express');
+
+module.exports = (app, api, controller) => {
+  app.get('/api/users/:id/avatar', controller.getUserAvatar);
   api.get('/sync/version', controller.getSyncVersion);
   api.get('/users', controller.getUsers);
   api.get('/notifications', controller.getNotifications);
   api.patch('/notifications/:id/read', controller.patchNotificationsByIdRead);
   api.post('/notifications/read-all', controller.postNotificationsReadAll);
   api.get('/profile', controller.getProfile);
+  api.put('/profile/avatar', express.raw({ type: 'image/*', limit: '512kb' }), controller.putProfileAvatar);
+  api.delete('/profile/avatar', controller.deleteProfileAvatar);
   api.put('/profile', controller.putProfile);
   api.get('/categories', controller.getCategories);
   api.get('/skills', controller.getSkills);

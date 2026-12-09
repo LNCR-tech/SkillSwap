@@ -36,6 +36,32 @@ module.exports = ({ model, transaction }) => {
     res.json({ profile });
   };
 
+  const getUserAvatar = async (req, res) => {
+    const image = one(await model.selectProfileImage1([id(req.params.id)]), 'Photo not found');
+    res.set('Cache-Control', 'no-cache');
+    res.set('X-Content-Type-Options', 'nosniff');
+    res.type(image.mime_type).send(image.image_data);
+  };
+
+  const putProfileAvatar = async (req, res) => {
+    student(req);
+    const mime = req.get('content-type')?.split(';')[0]?.toLowerCase();
+    const bytes = req.body;
+    if (!Buffer.isBuffer(bytes) || !bytes.length || bytes.length > 524288) fail(400, 'Choose an image up to 512 KB');
+    const png = mime === 'image/png' && bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+    const jpeg = mime === 'image/jpeg' && bytes.length >= 3 && bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255;
+    const webp = mime === 'image/webp' && bytes.toString('ascii', 0, 4) === 'RIFF' && bytes.toString('ascii', 8, 12) === 'WEBP';
+    if (!png && !jpeg && !webp) fail(400, 'Use a PNG, JPEG, or WebP image');
+    await model.upsertProfileImage1([req.user.user_id, mime, bytes]);
+    res.json({ hasAvatar: true });
+  };
+
+  const deleteProfileAvatar = async (req, res) => {
+    student(req);
+    await model.deleteProfileImage1([req.user.user_id]);
+    res.json({ hasAvatar: false });
+  };
+
   const putProfile = async (req, res) => {
     student(req);
     const name = required(req.body.name, 'name', 100);
@@ -199,5 +225,5 @@ module.exports = ({ model, transaction }) => {
     const user = one(await model.updateAppUsers2([role, active, userId]));
     res.json({ user });
   };
-  return { getSyncVersion, getUsers, getNotifications, patchNotificationsByIdRead, postNotificationsReadAll, getProfile, putProfile, getCategories, getSkills, getSkillsById, postSkills, putSkillsById, deleteSkillsById, patchSkillsByIdModeration, getExchanges, postExchanges, patchExchangesByIdStatus, postReports, getReports, patchReportsByIdStatus, getAdminUsers, getStats, patchAdminUsersById };
+  return { getSyncVersion, getUsers, getNotifications, patchNotificationsByIdRead, postNotificationsReadAll, getProfile, getUserAvatar, putProfileAvatar, deleteProfileAvatar, putProfile, getCategories, getSkills, getSkillsById, postSkills, putSkillsById, deleteSkillsById, patchSkillsByIdModeration, getExchanges, postExchanges, patchExchangesByIdStatus, postReports, getReports, patchReportsByIdStatus, getAdminUsers, getStats, patchAdminUsersById };
 };

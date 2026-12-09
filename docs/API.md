@@ -1,6 +1,6 @@
 # SkillSwap API cheat sheet
 
-This is the current Express API contract in this repository. It covers **all 45 distinct routes** registered in [auth](../backend/src/routes/auth.cjs), [core](../backend/src/routes/core.cjs), and [expansion](../backend/src/routes/expansion.cjs). The [Postman collection](postman/SkillSwap.postman_collection.json) has 46 requests because it offers two presets for `GET /api/skills`.
+This is the current Express API contract in this repository. It covers **all 50 distinct routes** registered in [auth](../backend/src/routes/auth.cjs), [core](../backend/src/routes/core.cjs), and [expansion](../backend/src/routes/expansion.cjs). Existing Postman files may need the five new profile photo and direct message requests added manually.
 
 ## Connection and conventions
 
@@ -27,6 +27,7 @@ Registration always creates a student. The JWT middleware reloads the account fo
 | `403` | Role, ownership, or membership denied | Editing another student's listing |
 | `404` | Missing or deliberately hidden record | Unknown ID |
 | `409` | Conflict or invalid workflow transition | Duplicate open exchange |
+| `413` | Image upload exceeds the 512 KB limit | Oversized profile photo |
 | `500` | Unhandled server/database error | Database unavailable |
 
 An endpoint can have additional database constraint failures. The server maps unique constraint `23505` to `409`, foreign-key `23503` to `409`, and selected invalid-data codes to `400`.
@@ -43,13 +44,16 @@ An endpoint can have additional database constraint failures. The server maps un
 
 Register or login first, then copy `token` into the bearer header. Postman does this automatically when you run **Log in** with the supplied local environment.
 
-## People, profile, and categories — 4 routes
+## People, profile, and categories — 7 routes
 
 | Method and path | Access | Input | Success | Important rule |
 |---|---|---|---|---|
-| `GET /api/users` | Student | Optional `name`, `year`, `course` query | `200 {users,courses,years}` | Name and course are capped at 100 chars; year must be 1–10; excludes the caller; returns up to 30 active students. |
-| `GET /api/profile` | Student | None | `200 {profile}` | Profile includes account name/email and optional course, year, bio. |
+| `GET /api/users` | Student | Optional `name`, `year`, `course` query | `200 {users,courses,years}` | Name and course are capped at 100 chars; year must be 1–10; excludes the caller; returns up to 30 active students. Each user includes `average_rating`, `review_count`, and `has_avatar`. |
+| `GET /api/users/:id/avatar` | Public | User ID | `200` image bytes | Returns an active student's photo with its saved PNG, JPEG, or WebP content type; missing photo returns `404`. |
+| `GET /api/profile` | Student | None | `200 {profile}` | Profile includes account name/email, optional course, year, bio, and `has_avatar`. |
 | `PUT /api/profile` | Student | `name`, `course`, `yearLevel`, optional `bio` | `200 {profile}` | Name/course 1–100 chars; year 1–10; bio at most 350 chars; name and profile update in one transaction. |
+| `PUT /api/profile/avatar` | Student | Raw PNG, JPEG, or WebP bytes with matching `Content-Type` | `200 {hasAvatar:true}` | Maximum 512 KB; invalid signatures return `400`. The body is binary, not JSON. |
+| `DELETE /api/profile/avatar` | Student | None | `200 {hasAvatar:false}` | Removes the current student's photo. |
 | `GET /api/categories` | Auth | None | `200 {categories}` | Returns category IDs and names in alphabetical order. |
 
 People filters combine: `GET /api/users?name=Alex&year=2&course=BS%20Computer%20Science`. Empty filter values mean no filter. `courses` and `years` populate the frontend dropdowns.
@@ -88,11 +92,13 @@ Example create body:
 
 Example: `{"skillId":42,"message":"Can you teach me?"}`; accept with `{"status":"accepted"}`.
 
-## Messages and reviews — 5 routes
+## Messages and reviews — 7 routes
 
 | Method and path | Access | Input | Success | Important rule |
 |---|---|---|---|---|
-| `GET /api/messages` | Student | None | `200 {messages}` | Combined exchange/circle messages visible to the student; latest 1,000 returned in chronological order. |
+| `GET /api/messages` | Student | None | `200 {messages}` | Combined exchange, circle, and direct messages visible to the student; latest 1,000 returned in chronological order. Direct rows include `recipient_id` and `recipient_name`. |
+| `GET /api/users/:id/messages` | Student | Other active student ID | `200 {messages}` | Direct conversation with that student, oldest first; max 500. Messaging yourself returns `400`. |
+| `POST /api/users/:id/messages` | Student | JSON `{"body":"Hello!"}` | `201 {message}` | Sends a direct message to another active student without requiring an exchange; body 1–500 chars. The recipient gets a notification. |
 | `GET /api/exchanges/:id/messages` | Participant | Exchange ID | `200 {messages}` | Readable when status is `accepted`, `completed`, or `cancelled`; a cancelled pending exchange may have an empty history; max 500. |
 | `POST /api/exchanges/:id/messages` | Student participant | `body` | `201 {message}` | Sending requires an `accepted` exchange; body 1–500 chars. |
 | `POST /api/exchanges/:id/review` | Student participant | `rating`, optional `comment` | `201 {review}` | Exchange must be `completed`; rating integer 1–5, comment max 300 chars; one review per participant per exchange. |
@@ -195,4 +201,4 @@ To run the same flow through the public ngrok tunnel, start `npm run tunnel:api`
 $env:API_URL='https://handprint-reload-ungodly.ngrok-free.dev'; npm run test:api
 ```
 
-The test checks all 45 registered routes and expected error responses, including sending a message with `POST /api/exchanges/:id/messages` and receiving it with `GET /api/exchanges/:id/messages`. It removes its temporary accounts and records afterward. The printed IDs and timestamps change on every run.
+The test exercises the API flows and expected error responses, including direct message send/receive and photo upload/read/delete. It removes its temporary accounts and records afterward. The printed IDs and timestamps change on every run.

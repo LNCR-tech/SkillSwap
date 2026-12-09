@@ -1,11 +1,12 @@
 # SkillSwap — Database ERD
 
-Entity relationship diagram for the 12 application tables in `skillswap_db.skillswap_schema` (PostgreSQL 18). The separate `sync_state` infrastructure table is described below.
+Entity relationship diagram for the 13 application tables in `skillswap_db.skillswap_schema` (PostgreSQL 18). The separate `sync_state` infrastructure table is described below.
 Implemented in [database.sql](../backend/database/database.sql).
 
 ```mermaid
 erDiagram
     APP_USERS ||--o| STUDENT_PROFILES : has
+    APP_USERS ||--o| PROFILE_IMAGES : has
     APP_USERS ||--o{ SKILL_POSTS : publishes
     CATEGORIES ||--o{ SKILL_POSTS : classifies
     APP_USERS ||--o{ EXCHANGE_REQUESTS : "sends / receives"
@@ -20,6 +21,7 @@ erDiagram
     EXCHANGE_REQUESTS ||--o{ MESSAGES : contains
     STUDY_GROUPS ||--o{ MESSAGES : contains
     APP_USERS ||--o{ MESSAGES : sends
+    APP_USERS o|--o{ MESSAGES : receives_directly
     EXCHANGE_REQUESTS ||--o{ EXCHANGE_REVIEWS : receives
     APP_USERS ||--o{ EXCHANGE_REVIEWS : writes
     APP_USERS ||--o{ EXCHANGE_REVIEWS : receives
@@ -44,6 +46,12 @@ erDiagram
         varchar course
         integer year_level
         text bio
+    }
+    PROFILE_IMAGES {
+        integer user_id PK,FK
+        varchar mime_type
+        bytea image_data
+        timestamptz updated_at
     }
     CATEGORIES {
         integer category_id PK
@@ -98,6 +106,7 @@ erDiagram
         integer message_id PK
         integer exchange_id FK
         integer group_id FK
+        integer recipient_id FK
         integer sender_id FK
         text body
         timestamptz read_at
@@ -154,4 +163,4 @@ erDiagram
 - `skill_posts` → `exchange_requests`: `skill_id` is the required target listing; `offered_skill_id` is the optional reciprocal offer.
 - A partial unique index on `exchange_requests (sender_id, skill_id) WHERE status IN ('pending','accepted')` prevents duplicate open requests.
 - History integrity: FKs are `NO ACTION`; the API archives listings and deactivates accounts instead of deleting referenced rows.
-- Messages and sessions belong to exactly one exchange or study circle. Reviews are unique per reviewer and exchange. Only one proposed or confirmed session may exist per exchange.
+- Messages belong to exactly one exchange, study circle, or direct recipient. Sessions belong to an exchange or study circle. Reviews are unique per reviewer and exchange. Only one proposed or confirmed session may exist per exchange.

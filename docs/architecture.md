@@ -27,4 +27,4 @@ The browser calls `/api` through Vite's development proxy. Express authenticates
 
 The [API cheat sheet](API.md) lists every current route, request field, access rule, and response key. The [team cheat sheets](roles/README.md) trace each role's day-to-day work through this layout.
 
-The frontend is plain JavaScript. Its page rendering and UI state are in `frontend/src/main.js`; MVC refers to the backend organization rather than a separate client-side framework.
+The frontend is plain JavaScript, split into modules: `state.js` owns page state, `api.js` makes HTTP requests, `data.js` maps API responses, `events.js` handles interactions, `sync.js` refreshes changed data, and `views/` renders pages. `main.js` composes these modules. Display preferences live in `preferences.js` and `features.css`. MVC refers to the backend organization rather than a separate client-side framework.

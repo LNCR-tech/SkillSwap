@@ -22,8 +22,10 @@ The [database setup](../backend/database/database.sql) creates `skillswap_db` an
 To create or update the tables from a terminal, run:
 
 ```powershell
-& 'C:\Program Files\PostgreSQL\18\bin\psql.exe' -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 -f backend/database/database.sql
+npm run db:apply
 ```
+
+The command reads `backend/.env` and applies the schema without displaying the database password.
 
 To verify the expansion without leaving test data behind:
 
@@ -47,7 +49,7 @@ The API includes exchange chat and reviews, calendar sessions, group memberships
 
 For manual API testing, import the [Postman collection and local environment](postman/README.md).
 
-The Vite dev server proxies `/api` to the backend. The website loads its records from PostgreSQL and sends form and status changes through that proxy. The People page searches students by name, year, and course. Messages gathers exchange partners in one inbox, and Notifications shows requests, messages, circle activity, reviews, and session updates. On mobile, the bottom bar has five destinations, other pages sit under More, and Notifications uses a floating bell. An open tab checks for changes every two seconds and refreshes new data automatically; it preserves text being typed. Sign in persists for the browser tab; signing out clears the session token. Run `npm run test:api` for the API flow and `npm run test:ui` for the website persistence and live refresh flow. Both tests remove their own records afterward.
+The Vite dev server proxies `/api` to the backend. The website loads its records from PostgreSQL and sends form and status changes through that proxy. The People page searches by name, year, and course and shows each student's rating and a Message button. Students can add a profile photo. Messages combines direct conversations and exchange chats in one inbox. Settings offers font size, reduced motion, and higher contrast. Notifications shows requests, messages, circle activity, reviews, and session updates. On mobile, the bottom bar has five destinations, other pages sit under More, and Notifications uses a floating bell. An open tab checks for changes every two seconds and refreshes new data automatically; it preserves text being typed. Sign in persists for the browser tab; signing out clears the session token. Run `npm run test:api` for the API flow and `npm run test:ui` for the website persistence and live refresh flow. Both tests remove their own records afterward.
 
 ## Local network (LAN) testing
 

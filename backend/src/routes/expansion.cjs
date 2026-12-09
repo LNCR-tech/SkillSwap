@@ -1,6 +1,8 @@
 module.exports = (api, controller) => {
   api.get('/exchanges/:id/messages', controller.getExchangesByIdMessages);
   api.get('/messages', controller.getMessages);
+  api.get('/users/:id/messages', controller.getUsersByIdMessages);
+  api.post('/users/:id/messages', controller.postUsersByIdMessages);
   api.post('/exchanges/:id/messages', controller.postExchangesByIdMessages);
   api.post('/exchanges/:id/review', controller.postExchangesByIdReview);
   api.get('/users/:id/reviews', controller.getUsersByIdReviews);

@@ -27,3 +27,25 @@ export async function api(path, { method = 'GET', body } = {}) {
   }
   return result;
 }
+
+export async function uploadAvatar(file) {
+  if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) throw new Error('Choose a PNG, JPEG, or WebP image.');
+  if (file.size > 524288) throw new Error('Choose an image smaller than 512 KB.');
+  let response;
+  try {
+    response = await fetch('/api/profile/avatar', {
+      method: 'PUT',
+      headers: {
+        Authorization: `Bearer ${getToken()}`,
+        'Content-Type': file.type,
+        'ngrok-skip-browser-warning': 'true',
+      },
+      body: file,
+    });
+  } catch {
+    throw new Error('Cannot reach SkillSwap. Check that the API is running.');
+  }
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.error || `Upload failed (${response.status})`);
+  return result;
+}

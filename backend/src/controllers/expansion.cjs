@@ -41,6 +41,25 @@ module.exports = ({ model, transaction }) => {
     res.json({ messages: messages.reverse() });
   };
 
+  const getUsersByIdMessages = async (req, res) => {
+    student(req);
+    const recipientId = id(req.params.id);
+    if (recipientId === req.user.user_id) fail(400, 'Cannot message yourself');
+    one(await model.selectDirectRecipient1([recipientId]), 'Student not found');
+    const messages = (await model.selectDirectMessages1([req.user.user_id, recipientId])).rows.reverse();
+    res.json({ messages });
+  };
+
+  const postUsersByIdMessages = async (req, res) => {
+    student(req);
+    const recipientId = id(req.params.id);
+    if (recipientId === req.user.user_id) fail(400, 'Cannot message yourself');
+    one(await model.selectDirectRecipient1([recipientId]), 'Student not found');
+    const body = required(req.body.body, 'message', 500);
+    const message = one(await model.insertDirectMessage1([req.user.user_id, recipientId, body]));
+    res.status(201).json({ message });
+  };
+
   const postExchangesByIdMessages = async (req, res) => {
     student(req);
     const exchange = await exchangeFor(req.user, req.params.id);
@@ -225,5 +244,5 @@ module.exports = ({ model, transaction }) => {
     const message = one(await model.insertMessages2([group.group_id, req.user.user_id, body]));
     res.status(201).json({ message });
   };
-  return { getExchangesByIdMessages, getMessages, postExchangesByIdMessages, postExchangesByIdReview, getUsersByIdReviews, getCalendar, postExchangesByIdSessions, postGroupsByIdSessions, patchSessionsById, getGroups, postGroups, getGroupsById, postGroupsByIdJoin, postGroupsByIdLeave, patchGroupsById, deleteGroupsByIdMembersByUserId, getGroupsByIdMessages, postGroupsByIdMessages };
+  return { getExchangesByIdMessages, getMessages, getUsersByIdMessages, postUsersByIdMessages, postExchangesByIdMessages, postExchangesByIdReview, getUsersByIdReviews, getCalendar, postExchangesByIdSessions, postGroupsByIdSessions, patchSessionsById, getGroups, postGroups, getGroupsById, postGroupsByIdJoin, postGroupsByIdLeave, patchGroupsById, deleteGroupsByIdMembersByUserId, getGroupsByIdMessages, postGroupsByIdMessages };
 };

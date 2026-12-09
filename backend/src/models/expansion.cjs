@@ -14,13 +14,34 @@ module.exports = pool => ({
        WHERE m.exchange_id = $1 ORDER BY m.created_at, m.message_id LIMIT 500`, params);
     },
     selectMessages2(params, executor = pool) {
-      return executor.query(`SELECT m.message_id, m.exchange_id, m.group_id, m.sender_id, u.full_name AS sender_name, m.body, m.created_at
+      return executor.query(`SELECT m.message_id, m.exchange_id, m.group_id, m.recipient_id, m.sender_id,
+              u.full_name AS sender_name, recipient.full_name AS recipient_name, m.body, m.created_at,
+              EXISTS (SELECT 1 FROM skillswap_schema.profile_images i WHERE i.user_id = u.user_id) AS sender_has_avatar,
+              EXISTS (SELECT 1 FROM skillswap_schema.profile_images i WHERE i.user_id = recipient.user_id) AS recipient_has_avatar
        FROM skillswap_schema.messages m
        JOIN skillswap_schema.app_users u ON u.user_id = m.sender_id
+       LEFT JOIN skillswap_schema.app_users recipient ON recipient.user_id = m.recipient_id
        LEFT JOIN skillswap_schema.exchange_requests e ON e.request_id = m.exchange_id
        LEFT JOIN skillswap_schema.group_members gm ON gm.group_id = m.group_id AND gm.user_id = $1 AND gm.status = 'active'
-       WHERE (e.request_id IS NOT NULL AND (e.sender_id = $1 OR e.receiver_id = $1)) OR gm.user_id IS NOT NULL
+       WHERE (e.request_id IS NOT NULL AND (e.sender_id = $1 OR e.receiver_id = $1))
+          OR gm.user_id IS NOT NULL OR (m.recipient_id IS NOT NULL AND (m.sender_id = $1 OR m.recipient_id = $1))
        ORDER BY m.created_at DESC, m.message_id DESC LIMIT 1000`, params);
+    },
+    selectDirectRecipient1(params, executor = pool) {
+      return executor.query(`SELECT user_id, full_name FROM skillswap_schema.app_users
+       WHERE user_id = $1 AND role = 'student' AND is_active = TRUE`, params);
+    },
+    selectDirectMessages1(params, executor = pool) {
+      return executor.query(`SELECT m.message_id, m.sender_id, u.full_name AS sender_name, m.recipient_id,
+              m.body, m.read_at, m.created_at
+       FROM skillswap_schema.messages m
+       JOIN skillswap_schema.app_users u ON u.user_id = m.sender_id
+       WHERE (m.sender_id = $1 AND m.recipient_id = $2) OR (m.sender_id = $2 AND m.recipient_id = $1)
+       ORDER BY m.created_at DESC, m.message_id DESC LIMIT 500`, params);
+    },
+    insertDirectMessage1(params, executor = pool) {
+      return executor.query(`INSERT INTO skillswap_schema.messages (sender_id, recipient_id, body)
+       VALUES ($1, $2, $3) RETURNING *`, params);
     },
     insertMessages1(params, executor = pool) {
       return executor.query('INSERT INTO skillswap_schema.messages (exchange_id, sender_id, body) VALUES ($1, $2, $3) RETURNING *', params);

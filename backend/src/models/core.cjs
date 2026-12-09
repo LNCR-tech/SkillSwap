@@ -4,7 +4,10 @@ module.exports = pool => ({
     },
     selectSkillPosts1(params, executor = pool) {
       return executor.query(`SELECT u.user_id, u.full_name, p.course, p.year_level,
-              (SELECT COUNT(*)::int FROM skillswap_schema.skill_posts s WHERE s.user_id = u.user_id AND s.status = 'active') AS listing_count
+              (SELECT COUNT(*)::int FROM skillswap_schema.skill_posts s WHERE s.user_id = u.user_id AND s.status = 'active') AS listing_count,
+              (SELECT ROUND(AVG(r.rating), 1)::float FROM skillswap_schema.exchange_reviews r WHERE r.reviewee_id = u.user_id) AS average_rating,
+              (SELECT COUNT(*)::int FROM skillswap_schema.exchange_reviews r WHERE r.reviewee_id = u.user_id) AS review_count,
+              EXISTS (SELECT 1 FROM skillswap_schema.profile_images i WHERE i.user_id = u.user_id) AS has_avatar
        FROM skillswap_schema.app_users u
        LEFT JOIN skillswap_schema.student_profiles p ON p.user_id = u.user_id
        WHERE u.role = 'student' AND u.is_active = TRUE AND u.user_id <> $1
@@ -38,9 +41,24 @@ module.exports = pool => ({
       return executor.query(`UPDATE skillswap_schema.notifications SET read_at = CURRENT_TIMESTAMP WHERE user_id = $1 AND read_at IS NULL`, params);
     },
     selectAppUsers1(params, executor = pool) {
-      return executor.query(`SELECT u.user_id, u.full_name, u.email, p.course, p.year_level, p.bio
+      return executor.query(`SELECT u.user_id, u.full_name, u.email, p.course, p.year_level, p.bio,
+       EXISTS (SELECT 1 FROM skillswap_schema.profile_images i WHERE i.user_id = u.user_id) AS has_avatar
        FROM skillswap_schema.app_users u LEFT JOIN skillswap_schema.student_profiles p USING (user_id)
        WHERE u.user_id = $1`, params);
+    },
+    selectProfileImage1(params, executor = pool) {
+      return executor.query(`SELECT i.mime_type, i.image_data
+       FROM skillswap_schema.profile_images i
+       JOIN skillswap_schema.app_users u ON u.user_id = i.user_id
+       WHERE i.user_id = $1 AND u.role = 'student' AND u.is_active = TRUE`, params);
+    },
+    upsertProfileImage1(params, executor = pool) {
+      return executor.query(`INSERT INTO skillswap_schema.profile_images (user_id, mime_type, image_data)
+       VALUES ($1, $2, $3) ON CONFLICT (user_id) DO UPDATE
+       SET mime_type = EXCLUDED.mime_type, image_data = EXCLUDED.image_data, updated_at = CURRENT_TIMESTAMP`, params);
+    },
+    deleteProfileImage1(params, executor = pool) {
+      return executor.query('DELETE FROM skillswap_schema.profile_images WHERE user_id = $1', params);
     },
     updateAppUsers1(params, executor = pool) {
       return executor.query('UPDATE skillswap_schema.app_users SET full_name = $1 WHERE user_id = $2', params);
@@ -112,6 +130,8 @@ module.exports = pool => ({
       const reviewedByPlaceholder = values.length + 1;
       return pool.query(`SELECT e.*, p.title AS skill_title, p.post_type, sender.full_name AS sender_name,
               receiver.full_name AS receiver_name, offered.title AS offered_skill_title,
+              EXISTS (SELECT 1 FROM skillswap_schema.profile_images i WHERE i.user_id = sender.user_id) AS sender_has_avatar,
+              EXISTS (SELECT 1 FROM skillswap_schema.profile_images i WHERE i.user_id = receiver.user_id) AS receiver_has_avatar,
               EXISTS (SELECT 1 FROM skillswap_schema.exchange_reviews r
                       WHERE r.exchange_id = e.request_id AND r.reviewer_id = $${reviewedByPlaceholder}) AS reviewed_by_me
        FROM skillswap_schema.exchange_requests e

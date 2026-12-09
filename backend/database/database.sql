@@ -53,6 +53,13 @@ CREATE TABLE IF NOT EXISTS skillswap_schema.student_profiles (
     CONSTRAINT chk_student_profiles_year_level CHECK (year_level > 0)
 );
 
+CREATE TABLE IF NOT EXISTS skillswap_schema.profile_images (
+    user_id    INTEGER PRIMARY KEY REFERENCES skillswap_schema.app_users (user_id) ON DELETE CASCADE,
+    mime_type  VARCHAR(20) NOT NULL CHECK (mime_type IN ('image/jpeg', 'image/png', 'image/webp')),
+    image_data BYTEA NOT NULL CHECK (OCTET_LENGTH(image_data) BETWEEN 1 AND 524288),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE TABLE IF NOT EXISTS skillswap_schema.categories (
     category_id   INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     category_name VARCHAR(100) NOT NULL UNIQUE,
@@ -164,6 +171,12 @@ CREATE TABLE IF NOT EXISTS skillswap_schema.messages (
     CONSTRAINT chk_messages_body CHECK (LENGTH(BTRIM(body)) BETWEEN 1 AND 500)
 );
 
+ALTER TABLE skillswap_schema.messages
+    ADD COLUMN IF NOT EXISTS recipient_id INTEGER REFERENCES skillswap_schema.app_users (user_id);
+ALTER TABLE skillswap_schema.messages DROP CONSTRAINT IF EXISTS chk_messages_one_thread;
+ALTER TABLE skillswap_schema.messages
+    ADD CONSTRAINT chk_messages_one_thread CHECK (NUM_NONNULLS(exchange_id, group_id, recipient_id) = 1);
+
 CREATE TABLE IF NOT EXISTS skillswap_schema.exchange_reviews (
     review_id    INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     exchange_id INTEGER NOT NULL REFERENCES skillswap_schema.exchange_requests (request_id),
@@ -244,6 +257,8 @@ CREATE INDEX IF NOT EXISTS idx_messages_group_created
     ON skillswap_schema.messages (group_id, created_at) WHERE group_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_messages_sender
     ON skillswap_schema.messages (sender_id);
+CREATE INDEX IF NOT EXISTS idx_messages_direct_recipient
+    ON skillswap_schema.messages (recipient_id, created_at DESC) WHERE recipient_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_exchange_reviews_reviewee
     ON skillswap_schema.exchange_reviews (reviewee_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_sessions_group_start
@@ -284,7 +299,7 @@ END $$;
 DO $$
 DECLARE table_name TEXT;
 BEGIN
-    FOREACH table_name IN ARRAY ARRAY['app_users','student_profiles','skill_posts','exchange_requests','reports','study_groups','group_members','messages','exchange_reviews','sessions','notifications'] LOOP
+    FOREACH table_name IN ARRAY ARRAY['app_users','student_profiles','profile_images','skill_posts','exchange_requests','reports','study_groups','group_members','messages','exchange_reviews','sessions','notifications'] LOOP
         IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'sync_' || table_name AND tgrelid = ('skillswap_schema.' || table_name)::regclass) THEN
             EXECUTE format('CREATE TRIGGER %I AFTER INSERT OR UPDATE OR DELETE ON skillswap_schema.%I FOR EACH STATEMENT EXECUTE FUNCTION skillswap_schema.bump_sync_version()', 'sync_' || table_name, table_name);
         END IF;
@@ -312,10 +327,13 @@ BEGIN
             SELECT CASE WHEN e.sender_id = NEW.sender_id THEN e.receiver_id ELSE e.sender_id END,
                    NEW.sender_id, 'message', actor_name || ' sent you a message.', 'exchange', NEW.exchange_id
             FROM skillswap_schema.exchange_requests e WHERE e.request_id = NEW.exchange_id;
-        ELSE
+        ELSIF NEW.group_id IS NOT NULL THEN
             INSERT INTO skillswap_schema.notifications (user_id, actor_id, kind, body, reference_type, reference_id)
             SELECT gm.user_id, NEW.sender_id, 'message', actor_name || ' posted in your circle.', 'group', NEW.group_id
             FROM skillswap_schema.group_members gm WHERE gm.group_id = NEW.group_id AND gm.status = 'active' AND gm.user_id <> NEW.sender_id;
+        ELSE
+            INSERT INTO skillswap_schema.notifications (user_id, actor_id, kind, body, reference_type, reference_id)
+            VALUES (NEW.recipient_id, NEW.sender_id, 'message', actor_name || ' sent you a message.', 'user', NEW.sender_id);
         END IF;
     ELSIF TG_TABLE_NAME = 'group_members' THEN
         IF NEW.member_role = 'member' AND NEW.status = 'active' AND (TG_OP = 'INSERT' OR OLD.status IS DISTINCT FROM NEW.status) THEN
