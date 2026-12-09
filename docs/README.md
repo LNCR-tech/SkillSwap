@@ -13,6 +13,8 @@ Run the commands from the repository root. `npm run dev` starts the Express API 
 
 The [team cheat sheets](roles/README.md) explain the Frontend Dev, Backend Dev, Tester, and Documentation assignments. The [API cheat sheet](API.md) lists all current endpoints.
 
+The [sample defense question bank](defense/README.md) has role-specific and whole-system questions with model answers.
+
 ## PostgreSQL database
 
 The [database setup](../backend/database/database.sql) creates `skillswap_db` and its `skillswap_schema`, including tables for exchange chat, reviews, sessions, study circles, memberships, notifications, and change tracking. PostgreSQL 18 is installed locally; connect in pgAdmin 4 with host `127.0.0.1`, port `5432`, maintenance database `skillswap_db`, and username `postgres`. Enter the local PostgreSQL password when prompted.
