@@ -126,9 +126,14 @@ async function main() {
   peopleSearch.dispatchEvent(new second.window.Event('input', { bubbles: true }));
   await until(() => second.window.document.querySelector('#people-results')?.textContent.includes('UI Smoke Partner'), 'name search');
   const pickFilter = (kind, value) => {
-    const option = [...second.window.document.querySelectorAll(`.cselect[data-kind="${kind}"] .cselect-option`)].find(item => item.dataset.value === value);
+    const wrap = second.window.document.querySelector(`.cselect[data-kind="${kind}"]`);
+    wrap.querySelector('.cselect-trigger').click();
+    const menu = second.window.document.querySelector('.cselect-menu.open');
+    assert.equal(menu?.parentElement, second.window.document.body, 'dropdown should be positioned outside animated content');
+    const option = [...menu.querySelectorAll('.cselect-option')].find(item => item.dataset.value === value);
     assert(option, `Missing ${kind} option ${value}`);
     option.click();
+    assert.equal(menu.parentElement, wrap, 'dropdown should return to its field after selection');
   };
   pickFilter('people-year', '3');
   await until(() => second.window.document.querySelector('#people-results')?.textContent.includes('UI Smoke Partner'), 'year filter');

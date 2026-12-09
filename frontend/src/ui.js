@@ -45,15 +45,20 @@ export function selectField({ name, value, options, kind = '', userId = '', id =
 export function openSelect(wrap) {
   const trigger = wrap.querySelector('.cselect-trigger');
   const menu = wrap.querySelector('.cselect-menu');
+  menu._ownerSelect = wrap;
+  wrap._openMenu = menu;
+  menu.classList.toggle('people-menu', Boolean(wrap.closest('.people-filter')));
+  document.body.append(menu);
   wrap.classList.add('open');
   trigger.setAttribute('aria-expanded', 'true');
   menu.hidden = false;
+  menu.classList.add('open');
   const rect = trigger.getBoundingClientRect();
   const height = menu.offsetHeight;
   let top = rect.bottom + 6;
   if (top + height > window.innerHeight - 8) top = Math.max(8, rect.top - height - 6);
   menu.style.top = `${top}px`;
-  menu.style.left = `${rect.left}px`;
+  menu.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - Math.max(rect.width, 170) - 8))}px`;
   menu.style.width = `${Math.max(rect.width, 170)}px`;
 }
 
@@ -61,7 +66,13 @@ export function closeSelects() {
   document.querySelectorAll('.cselect.open').forEach(wrap => {
     wrap.classList.remove('open');
     wrap.querySelector('.cselect-trigger').setAttribute('aria-expanded', 'false');
-    wrap.querySelector('.cselect-menu').hidden = true;
+    const menu = wrap._openMenu;
+    if (!menu) return;
+    menu.hidden = true;
+    menu.classList.remove('open');
+    wrap.append(menu);
+    delete menu._ownerSelect;
+    delete wrap._openMenu;
   });
 }
 

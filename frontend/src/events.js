@@ -8,7 +8,7 @@ import { updateSetting } from './preferences.js';
 
 export function bindEvents({ render, notify, save, loadState }) {
 document.addEventListener('click', async event => {
-  if (!event.target.closest('.cselect')) closeSelects();
+  if (!event.target.closest('.cselect, .cselect-menu')) closeSelects();
   const button = event.target.closest('[data-action]');
   if (!button) return;
   if (button.classList.contains('modal-backdrop') && event.target !== button) return;
@@ -22,12 +22,13 @@ document.addEventListener('click', async event => {
       break;
     }
     case 'cselect-pick': {
-      const wrap = button.closest('.cselect');
+      const menu = button.closest('.cselect-menu');
+      const wrap = menu?._ownerSelect || button.closest('.cselect');
       const value = button.dataset.value;
       const hidden = wrap.querySelector('input[type="hidden"]');
       if (hidden) hidden.value = value;
       wrap.querySelector('.cselect-value').textContent = button.dataset.label;
-      wrap.querySelectorAll('.cselect-option').forEach(opt => {
+      menu.querySelectorAll('.cselect-option').forEach(opt => {
         const sel = opt === button;
         opt.classList.toggle('selected', sel);
         opt.setAttribute('aria-selected', String(sel));

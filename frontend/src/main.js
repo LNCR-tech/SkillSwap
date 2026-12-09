@@ -8,7 +8,7 @@ import './features.css';
 
 import { api, getToken, clearToken } from './api.js';
 import { state } from './state.js';
-import { icon, safe } from './ui.js';
+import { icon, safe, closeSelects } from './ui.js';
 import { loadState } from './data.js';
 import { shell } from './views/layout.js';
 import { authPage } from './views/auth.js';
@@ -58,6 +58,7 @@ function countUpStats(scope) {
 }
 
 function render() {
+  closeSelects();
   $app.innerHTML = state.authenticated ? shell() : `${authPage()}${state.toast ? `<div class="toast show" role="alert">${safe(state.toast)}</div>` : ''}`;
   document.body.classList.toggle('modal-open', Boolean(state.modal));
   const entering = state.authenticated && (state.page !== lastPage || state.role !== lastRole || !lastAuth);
