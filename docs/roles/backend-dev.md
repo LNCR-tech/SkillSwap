@@ -10,7 +10,7 @@
 | App wiring | `backend/src/app.cjs` creates models, controllers, auth middleware, routes, and error handler |
 | Public routes | Health, register, login |
 | Protected routes | All others pass `api.use(authenticate)` |
-| API catalog | [All 45 routes](../API.md) and the [Postman collection](../postman/README.md) |
+| API catalog | [All 50 routes](../API.md) and the [Postman collection](../postman/README.md) |
 | Main test | `npm run test:api` with API and PostgreSQL running |
 
 ## What you own

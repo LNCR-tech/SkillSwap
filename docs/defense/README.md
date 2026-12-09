@@ -2,6 +2,8 @@
 
 These are practice questions for the four **development assignments** and for the system as a whole. The application's student, moderator, and admin accounts are separate roles. Use the answers as a guide to reasoning, not a script to memorize. During a defense, show the relevant code, an API response, or a test result when making a claim.
 
+For an instructor-led panel, use the [100-question easy and hard question bank](panel-question-bank.md) and its [matching answer key](panel-answer-key.md): 10 easy and 10 hard questions for each development assignment and the whole system.
+
 | Area | Question bank | Best evidence to prepare |
 |---|---|---|
 | Frontend developer | [Frontend questions](frontend.md) | Browser flow, API client, responsive layout, refresh behavior |
@@ -12,7 +14,7 @@ These are practice questions for the four **development assignments** and for th
 
 ## Sample 90-second opening
 
-“SkillSwap is a student skill-exchange website. Students can publish skills, search for people and listings, request an exchange, chat after acceptance, schedule sessions, and leave reviews. The frontend is plain JavaScript built with Vite; it calls an Express API that enforces authentication, roles, ownership, and exchange state. PostgreSQL stores the shared records and uses constraints and triggers for data integrity, notifications, and change tracking. The browser checks for new data every two seconds while visible, so updates appear automatically without a WebSocket connection. We verified the API with a smoke flow across its 45 routes and a separate UI smoke test. The public frontend is on Vercel, while the current API demonstration depends on a fixed ngrok tunnel to a local backend and database. I will show the complete two-student exchange flow, then a rejected request to demonstrate the permission rules.”
+“SkillSwap is a student skill-exchange website. Students can publish skills, search for people and listings, request an exchange, chat after acceptance, schedule sessions, and leave reviews. The frontend is plain JavaScript built with Vite; it calls an Express API that enforces authentication, roles, ownership, and exchange state. PostgreSQL stores the shared records and uses constraints and triggers for data integrity, notifications, and change tracking. The browser checks for new data every two seconds while visible, so updates appear automatically without a WebSocket connection. The API defines 50 routes; we verified key workflows with an API smoke test and a separate UI smoke test. The public frontend is on Vercel, while the current API demonstration depends on a fixed ngrok tunnel to a local backend and database. I will show the complete two-student exchange flow, then a rejected request to demonstrate the permission rules.”
 
 ## Suggested defense demonstration
 

@@ -20,7 +20,7 @@
 
 ## 4. How do you keep the documented route count accurate?
 
-**Model answer:** Count the registered method/path pairs in `backend/src/routes/auth.cjs`, `core.cjs`, and `expansion.cjs`, rather than counting Postman examples or headings. The current API has 45 distinct routes; one route can have multiple example requests. After a route change, update the count, the route table, Postman requests, and the smoke flow.
+**Model answer:** Count the registered method/path pairs in `backend/src/routes/auth.cjs`, `core.cjs`, and `expansion.cjs`, rather than counting Postman examples or headings. The current API has 50 distinct routes; one route can have multiple example requests. After a route change, update the count, the route table, Postman requests, and the smoke flow.
 
 **Show:** The three route files and `docs/API.md`.
 
