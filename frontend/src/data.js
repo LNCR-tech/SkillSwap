@@ -64,7 +64,7 @@ export async function loadState() {
   state.skills = skills;
   state.exchanges = exchanges;
   state.groups = groups;
-  state.sessions = calendarResponse.sessions.map(session => ({ id: session.session_id, groupId: session.group_id, exchangeId: session.exchange_id, proposedBy: session.proposer_name, proposedById: session.proposed_by, startAt: session.start_time, endAt: session.end_time, mode: session.mode, location: session.location, status: session.status }));
+  state.sessions = calendarResponse.sessions.map(session => ({ id: session.session_id, groupId: session.group_id, exchangeId: session.exchange_id, groupTitle: session.group_title, skillTitle: session.skill_title, proposedBy: session.proposer_name, proposedById: session.proposed_by, startAt: session.start_time, endAt: session.end_time, mode: session.mode, location: session.location, status: session.status }));
   state.messages = messagesResponse.messages.map(message => ({
     id: message.message_id, exchangeId: message.exchange_id, groupId: message.group_id, recipientId: message.recipient_id,
     sender: message.sender_name, senderId: message.sender_id, recipient: message.recipient_name,
