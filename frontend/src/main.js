@@ -241,7 +241,7 @@ function shell() {
       <nav class="side-nav" aria-label="Main navigation">${nav.map(item => navMarkup(item)).join('')}</nav>
       <div class="sidebar-bottom">
         <div class="side-tip"><span class="side-tip-icon">${icon('lightbulb')}</span><strong>Knowledge looks better shared.</strong><p>Find someone new to learn with today.</p></div>
-        <button class="side-logout" data-action="logout">${icon('sign-out')} <span>Sign out</span></button>
+        <button class="side-logout" data-action="logout" aria-label="Log out" title="Log out">${icon('sign-out')} <span>Log out</span></button>
       </div>
     </aside>
     <div class="workspace">
@@ -253,11 +253,12 @@ function shell() {
           <button class="icon-button notification-trigger" data-action="navigate" data-page="notifications" aria-label="Notifications${state.notifications.some(item => !item.readAt) ? ` (${state.notifications.filter(item => !item.readAt).length} unread)` : ''}">${icon('bell')}${state.notifications.some(item => !item.readAt) ? '<span class="notification-dot"></span>' : ''}</button>
           <span class="account-role">${safe(state.role)}</span>
           <button class="top-avatar" data-action="navigate" data-page="${state.role === 'student' ? 'profile' : 'dashboard'}" aria-label="View account">${avatar(initials, state.role === 'student' ? 'orange' : 'blue')}</button>
+          <button class="topbar-logout" data-action="logout" aria-label="Log out" title="Log out">${icon('sign-out')}<span>Log out</span></button>
         </div>
       </header>
       <main class="content" id="main-content">${pageContent()}</main>
     </div>
-    ${state.mobileMenuOpen ? `<div class="mobile-menu-backdrop" data-action="close-mobile-menu"></div><nav class="mobile-more-menu" id="mobile-more-menu" aria-label="More pages">${mobileMore.map(([page, glyph, label]) => `<button class="mobile-more-item ${state.page === page ? 'active' : ''}" data-action="navigate" data-page="${page}">${icon(glyph)}<span>${label}</span></button>`).join('')}<button class="mobile-more-item" data-action="logout">${icon('sign-out')}<span>Sign out</span></button></nav>` : ''}
+    ${state.mobileMenuOpen ? `<div class="mobile-menu-backdrop" data-action="close-mobile-menu"></div><nav class="mobile-more-menu" id="mobile-more-menu" aria-label="More pages">${mobileMore.map(([page, glyph, label]) => `<button class="mobile-more-item ${state.page === page ? 'active' : ''}" data-action="navigate" data-page="${page}">${icon(glyph)}<span>${label}</span></button>`).join('')}<button class="mobile-more-item mobile-logout" data-action="logout">${icon('sign-out')}<span>Log out</span></button></nav>` : ''}
     ${state.page !== 'notifications' && !state.mobileMenuOpen ? `<button class="notifications-fab" data-action="navigate" data-page="notifications" aria-label="Notifications${unreadCount ? ` (${unreadCount} unread)` : ''}">${icon('bell')}${unreadCount ? `<span class="fab-count">${unreadCount > 9 ? '9+' : unreadCount}</span>` : ''}</button>` : ''}
     <nav class="bottom-nav" aria-label="Mobile navigation">${mobilePrimary.map(item => navMarkup(item, true)).join('')}<button class="nav-link mobile-link mobile-more-trigger ${state.mobileMenuOpen || !primaryPages.includes(state.page) ? 'active' : ''}" data-action="toggle-mobile-menu" aria-expanded="${state.mobileMenuOpen}" aria-controls="mobile-more-menu"><span class="nav-icon">${icon('menu')}</span><span>More</span></button></nav>
     ${state.modal ? modalMarkup() : ''}
