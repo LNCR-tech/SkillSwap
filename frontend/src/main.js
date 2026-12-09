@@ -11,6 +11,7 @@ import { state } from './state.js';
 import { icon, safe, closeSelects } from './ui.js';
 import { loadState } from './data.js';
 import { shell } from './views/layout.js';
+import { scrollThreadToLatest } from './views/messages.js';
 import { authPage } from './views/auth.js';
 import { bindEvents } from './events.js';
 import { startSync } from './sync.js';
@@ -65,6 +66,7 @@ function render() {
   lastPage = state.page; lastRole = state.role; lastAuth = state.authenticated;
   const content = document.querySelector('.content');
   if (content && entering) { content.classList.add('animate-in'); countUpStats(content); }
+  if (entering && state.page === 'messages') requestAnimationFrame(scrollThreadToLatest);
 }
 
 let toastTimer;

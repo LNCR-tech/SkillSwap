@@ -3,7 +3,7 @@ import { state, peoplePath, skillById, groupById, sessionById } from './state.js
 import { icon, safe, openSelect, closeSelects } from './ui.js';
 import { skillResults, filteredSkills } from './views/catalog.js';
 import { peopleResults } from './views/people.js';
-import { filteredConversations, messageContacts } from './views/messages.js';
+import { filteredConversations, messageContacts, scrollThreadToLatest } from './views/messages.js';
 import { updateSetting } from './preferences.js';
 
 export function bindEvents({ render, notify, save, loadState }) {
@@ -51,10 +51,11 @@ document.addEventListener('click', async event => {
       state.selectedConversationId = person.id;
       state.messageThreadOpen = true;
       state.page = 'messages';
-      render(); window.scrollTo(0, 0); break;
+      render(); scrollThreadToLatest(); window.scrollTo(0, 0); break;
     }
-    case 'select-conversation': state.selectedConversationId = Number(id); state.messageThreadOpen = true; render(); break;
+    case 'select-conversation': state.selectedConversationId = Number(id); state.messageThreadOpen = true; render(); scrollThreadToLatest(); break;
     case 'back-to-chats': state.messageThreadOpen = false; render(); break;
+    case 'jump-to-latest': scrollThreadToLatest(); break;
     case 'message-filter': state.messageFilter = filter; render(); break;
     case 'toggle-favorite-chat': {
       const targetId = Number(id);
@@ -83,7 +84,7 @@ document.addEventListener('click', async event => {
         state.page = 'groups'; state.selectedGroupId = item.referenceId;
       } else if (item.referenceType === 'session') state.page = 'calendar';
       else if (item.referenceType === 'user') { state.selectedConversationId = item.referenceId; state.messageThreadOpen = true; state.page = 'messages'; }
-      await loadState(); render(); break;
+      await loadState(); render(); if (state.page === 'messages') scrollThreadToLatest(); break;
     }
     case 'search': state.page = 'discover'; render(); document.querySelector('#skill-search')?.focus(); break;
     case 'open-skill': state.modal = { kind: 'skill' }; render(); break;
@@ -197,6 +198,8 @@ document.addEventListener('input', event => {
     if (list) list.innerHTML = messageContacts(filteredConversations(), state.selectedConversationId);
   } else if (event.target.name === 'body' && event.target.closest('#conversation-message-form')) {
     state.chatDrafts[state.selectedConversationId] = event.target.value;
+    event.target.style.height = 'auto';
+    event.target.style.height = `${Math.min(Math.max(event.target.scrollHeight, 44), 112)}px`;
   }
 });
 
@@ -226,8 +229,10 @@ document.addEventListener('submit', async event => {
     try { await uploadAvatar(values.avatar); await loadState(); notify('Profile photo updated'); }
     catch (error) { notify(error.message); }
   } else if (formId === 'conversation-message-form') {
-    const result = await save(values.exchangeId ? `/exchanges/${values.exchangeId}/messages` : `/users/${values.recipientId}/messages`, 'POST', { body: values.body }, 'Message sent');
-    if (result) { delete state.chatDrafts[state.selectedConversationId]; render(); }
+    const body = String(values.body || '').trim();
+    if (!body) return;
+    const result = await save(values.exchangeId ? `/exchanges/${values.exchangeId}/messages` : `/users/${values.recipientId}/messages`, 'POST', { body }, 'Message sent');
+    if (result) { delete state.chatDrafts[state.selectedConversationId]; render(); scrollThreadToLatest(); }
   } else if (formId === 'exchange-message-form') {
     await save(`/exchanges/${values.exchangeId}/messages`, 'POST', { body: values.body }, 'Message sent');
   } else if (formId === 'group-message-form') {
@@ -260,6 +265,15 @@ document.addEventListener('submit', async event => {
 });
 
 document.addEventListener('keydown', event => {
+  if (event.target.matches('#conversation-message-form textarea[name="body"]') && event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+    event.preventDefault();
+    if (event.target.value.trim()) {
+      const form = event.target.form;
+      if (typeof form.requestSubmit === 'function') form.requestSubmit();
+      else form.querySelector('[type="submit"]').click();
+    }
+    return;
+  }
   if (event.key === 'Escape') { closeSelects(); if (state.modal || state.mobileMenuOpen) { state.modal = null; state.mobileMenuOpen = false; render(); } }
 });
 
