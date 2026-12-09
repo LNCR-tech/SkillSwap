@@ -17,23 +17,23 @@
 .avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
 .people-filter{min-width:165px;position:relative}
 .people-filter>.cselect{width:100%}
-.people-filter .cselect-trigger{height:48px;border-radius:14px;padding-inline:15px;background:#fffaf5;border-color:#e9d9c7;box-shadow:0 3px 10px #4b2b0f08;font-size:12px}
+.people-filter .cselect-trigger{min-height:48px;height:auto;border-radius:14px;padding:11px 15px;background:#fffaf5;border-color:#e9d9c7;box-shadow:0 3px 10px #4b2b0f08;font-size:12px}
 .people-filter .cselect-trigger:hover{border-color:#ff992f}
 .people-filter .cselect-trigger i{color:#f0780b}
 .people-filter .cselect-menu{border:1px solid #f4dcc4;box-shadow:0 16px 36px #5b341625}
 .cselect-menu.open{display:grid;animation:menu-in .16s ease-out}
 .cselect-menu.people-menu{border:1px solid #f4dcc4;box-shadow:0 16px 36px #5b341625}
-.person-card{align-items:flex-start;flex-wrap:wrap;gap:13px;padding:19px}
+.person-card{align-items:flex-start;flex-wrap:wrap;gap:13px;padding:19px;overflow:hidden}
 .person-card>.avatar{width:51px;height:51px}
-.person-info{min-width:0;flex:1}
+.person-card>.person-info{min-width:0;flex:1 1 180px}
 .person-info h3{font-size:16px}
 .person-meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:9px;color:#8a7f75;font-size:11px}
 .person-rating{display:inline-flex;align-items:center;gap:3px;color:#b75a00;font-weight:800}
 .person-rating i{color:#fb8a13}
 .person-rating small{margin:0;color:#9c9188}
-.person-actions{display:flex;gap:8px;width:100%;padding-left:64px}
-.person-actions .button{padding:9px 14px;font-size:11px}
-.person-actions .button i{font-size:15px}
+.person-card>.person-actions{display:flex;flex-wrap:wrap;gap:8px;flex:1 0 100%;width:100%;padding-left:64px;min-width:0}
+.person-card>.person-actions .button{padding:9px 14px;font-size:11px;margin-left:0;max-width:100%}
+.person-card>.person-actions .button i{font-size:15px}
 .inbox-layout{grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:12px;min-height:600px}
 .inbox-contacts,.inbox-thread{border-radius:23px;box-shadow:0 5px 25px #39261108}
 .inbox-contacts{padding:10px;max-height:680px}
@@ -64,7 +64,7 @@
 .avatar-upload{padding:23px}
 .avatar-upload .panel-title i{color:#f0780b;font-size:22px}
 .avatar-upload form{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
-.avatar-upload input[type=file]{flex:1;min-width:190px;border:1px dashed #e5b88d;border-radius:12px;padding:11px;font-size:11px;color:#6a5c50;background:#fffaf5}
+.avatar-upload input[type=file]{flex:1 1 200px;min-width:0;max-width:100%;border:1px dashed #e5b88d;border-radius:12px;padding:11px;font-size:11px;color:#6a5c50;background:#fffaf5}
 .avatar-upload input::file-selector-button{border:0;border-radius:8px;background:#171715;color:#fff;padding:8px 11px;margin-right:10px;font-size:11px;font-weight:700;cursor:pointer}
 .avatar-upload>small{display:block;color:#958a80;font-size:10px}
 .avatar-upload>.text-link{margin-top:10px;color:#b94e28}
@@ -75,12 +75,13 @@
 .settings-heading h2{font-size:19px;margin:0;letter-spacing:-.04em}
 .settings-heading .eyebrow{margin-bottom:4px}
 .font-options{display:grid;gap:8px}
-.setting-choice{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;border:1px solid #eee5dc;border-radius:13px;background:#fff;padding:13px 14px}
+.setting-choice{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;text-align:left;border:1px solid #eee5dc;border-radius:13px;background:#fff;padding:13px 14px}
 .setting-choice.selected{border-color:#ff9b3b;background:#fff3e7;box-shadow:inset 3px 0 0 #ff800b}
 .setting-choice strong,.setting-choice small{display:block}
 .setting-choice strong{font-size:12px}
 .setting-choice small{font-size:10px;color:#988d83}
 .setting-row{width:100%;display:flex;align-items:center;justify-content:space-between;gap:15px;padding:15px 0;text-align:left;border:0;border-top:1px solid #f0e9e2;background:none}
+.setting-row>span:first-child{min-width:0;flex:1}
 .setting-row strong,.setting-row small{display:block}
 .setting-row strong{font-size:12px}
 .setting-row small{font-size:10px;color:#958a80;margin-top:4px}
@@ -89,13 +90,59 @@
 .setting-row[aria-pressed=true] .setting-switch{background:#ff800b}
 .setting-row[aria-pressed=true] .setting-switch:after{transform:translateX(15px)}
 .settings-panel>.button{margin:0 8px 8px 0}
-html[data-font-size=small] :is(.workspace,.sidebar){font-size:93%}
-html[data-font-size=large] :is(.workspace,.sidebar){font-size:112%}
-html[data-font-size=small] .content :is(p:not(.eyebrow),small,label,input,textarea,button){font-size:11px}
-html[data-font-size=large] .content :is(p:not(.eyebrow),small,label,input,textarea,button){font-size:14px}
-html[data-font-size=small] :is(.page-description,.person-card p,.person-meta,.inbox-contact small,.message-bubble p,.thread-bubble p,.nav-link,.button,.setting-row small){font-size:11px}
-html[data-font-size=large] :is(.page-description,.person-card p,.person-meta,.inbox-contact small,.message-bubble p,.thread-bubble p,.nav-link,.button,.setting-row small){font-size:15px}
-html[data-font-size=large] :is(.person-card h3,.inbox-thread-head h2,.setting-row strong){font-size:18px}
+
+/* Layout resilience across all font sizes and widths. */
+.button{max-width:100%}
+.nav-link>span:not(.nav-icon){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav-badge{flex:none;width:auto;min-width:21px;padding-inline:5px}
+.snapshot-counts>div{min-width:0;overflow-wrap:break-word}
+.skill-card-body>p{height:auto;min-height:3.1em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.discover-toolbar{flex-wrap:wrap}
+.list-heading{flex-wrap:wrap;gap:10px 16px}
+.segmented{max-width:100%;overflow-x:auto;scrollbar-width:none}
+.segmented::-webkit-scrollbar{display:none}
+.my-skill-row{flex-wrap:wrap}
+.my-skill-details{flex:1 1 220px;min-width:0}
+.row-actions{flex-wrap:wrap}
+.exchange-card{flex-wrap:wrap;align-items:flex-start}
+.exchange-card-main{flex:1 1 280px;min-width:0}
+.exchange-actions{flex:0 1 auto;max-width:100%}
+.calendar-intro{flex-wrap:wrap}
+.session-card{flex-wrap:wrap}
+.session-details{flex:1 1 240px;min-width:0}
+.session-actions{max-width:100%;flex:0 1 auto}
+.report-card{flex-wrap:wrap}
+.report-content{flex:1 1 240px;min-width:0}
+.report-actions{max-width:100%}
+.circle-detail-hero{flex-wrap:wrap}
+.circle-detail-hero>div{flex:1 1 200px;min-width:0}
+.notification-item>span:nth-child(2){min-width:0;flex:1;overflow-wrap:anywhere}
+.form-grid,.form-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.form-grid>*,.form-two>*{min-width:0}
+.profile-intro h2,.profile-intro p,.profile-bio,.skill-card h3,.browse-card h3,.browse-card>p,.circle-card h3,.circle-card>p,.exchange-card h3,.exchange-message,.exchange-offer,.exchange-route{overflow-wrap:anywhere}
+
+/* Semantic, hierarchy-preserving display font scaling (small & large). */
+html[data-font-size=small] :is(.workspace,.sidebar,.modal-dialog){font-size:93%}
+html[data-font-size=large] :is(.workspace,.sidebar,.modal-dialog){font-size:112%}
+
+/* Compact (small) tiering */
+html[data-font-size=small] :is(.page-description,.hero-card p,.staff-hero p,.browse-card>p,.skill-card-body>p,.circle-card>p,.review-card>p,.modal-description,.profile-bio,.person-card p,.exchange-message,.report-card p,.session-details p,.calendar-intro small,.message-bubble p,.thread-bubble p,.nav-link,.side-logout,.search-field input,.chat-search input,.form-grid input,.form-grid select,.form-grid textarea,.modal-form input,.modal-form select,.modal-form textarea,.chat-form input,.inbox-thread .chat-form textarea,.cselect-trigger,.cselect-option,.button,.text-link){font-size:11px}
+html[data-font-size=small] :is(.person-meta,.inbox-contact small,.chat-list-row .inbox-contact-copy small,.inbox-contact-end time,.setting-choice small,.setting-row small,.notification-item small,.circle-member small,.staff-stat small,.stat-strip span,.summary-tile>span:last-child,.thread-time,.message-bubble small,.feature-note,.modal-note,.people-filter>span,.chat-filter,.segmented button,.category-chip,.type-badge,.status){font-size:10px}
+html[data-font-size=small] :is(.person small,.exchange-person small){font-size:9px}
+html[data-font-size=small] :is(.person strong,.exchange-person strong){font-size:11px}
+html[data-font-size=small] :is(.setting-choice strong,.setting-row strong,.chat-list-row .inbox-contact-copy strong,.notification-item strong,.compact-info strong,.users-table .person strong,.circle-member strong){font-size:12px}
+
+/* Comfortable (large) tiering — keeps titles > body > metadata and preserves icon button sizing */
+html[data-font-size=large] :is(.person-info h3,.person-card h3,.inbox-thread-head h2,.setting-row strong,.setting-choice strong,.my-skill-details h3,.report-card h3,.session-details h3,.skill-card h3,.browse-card h3){font-size:18px}
+html[data-font-size=large] :is(.chat-list-row .inbox-contact-copy strong,.notification-item strong,.compact-info strong,.calendar-intro strong,.users-table .person strong,.circle-member strong,.person strong,.exchange-person strong){font-size:15px}
+html[data-font-size=large] :is(.page-description,.hero-card p,.staff-hero p,.next-card p:not(.eyebrow),.browse-card>p,.skill-card-body>p,.circle-card>p,.circle-detail-hero p,.review-card>p,.modal-description,.profile-bio,.profile-intro-body>p,.person-card p,.exchange-message,.exchange-offer,.exchange-route,.my-skill-details p,.report-card p,.session-details p,.calendar-intro small,.empty-state p,.chat-list-empty p,.chat-thread-empty p,.message-bubble p,.thread-bubble p,.nav-link,.side-logout,.search-field input,.chat-search input,.form-grid input,.form-grid select,.form-grid textarea,.modal-form input,.modal-form select,.modal-form textarea,.chat-form input,.inbox-thread .chat-form textarea,.cselect-trigger,.cselect-option,.form-grid label,.modal-form label,.form-grid .field,.modal-form .field){font-size:15px}
+html[data-font-size=large] :is(.button,.text-link,.segmented button,.category-chip){font-size:14px}
+html[data-font-size=large] :is(.person-card>.person-actions .button,.exchange-actions .button,.session-actions .button,.report-actions .button){font-size:13px;padding:9px 13px}
+html[data-font-size=large] :is(.person-meta,.inbox-contact small,.chat-list-row .inbox-contact-copy small,.inbox-thread-head small,.setting-choice small,.setting-row small,.notification-item small,.person small,.exchange-person small,.circle-member small,.staff-stat small,.stat-strip span,.summary-tile>span:last-child,.snapshot-counts span,.list-heading>span,.compact-info span,.session-details>small,.report-top small,.report-content>small,.circle-meta,.circle-card-footer,.rating-summary small,.feature-note,.modal-note,.avatar-upload>small,.avatar-upload input[type=file],.finished-label,.people-filter>span,.chat-filter,.thread-day,.thread-time,.message-bubble small,.inbox-contact-end time,.exchange-date,.text-link.subtle){font-size:13px}
+html[data-font-size=large] :is(.type-badge,.status,.category-label,.browse-category,.profile-tag,.account-role,.chat-filter span){font-size:12px}
+html[data-font-size=large] .chat-list-row .inbox-contact{min-height:76px}
+html[data-font-size=large] .people-filter{min-width:185px}
+html[data-font-size=large] .chat-form .button,html[data-font-size=small] .chat-form .button{font-size:17px;padding:0}
 html.high-contrast .workspace{color:#111;background:#fffaf2}
 html.high-contrast :is(.panel,.person-card,.inbox-contacts,.inbox-thread,.cselect-trigger,.setting-choice){border-color:#65594e}
 html.high-contrast :is(.page-description,.person-card p,.person-meta,.inbox-contact small,.setting-row small){color:#51473e}
@@ -115,19 +162,24 @@ html.reduce-motion *,html.reduce-motion *:before,html.reduce-motion *:after{anim
   .topbar .search-trigger,.topbar .settings-action{display:none}
   .topbar .signout-action{margin-left:2px}
   .person-card{display:flex}
-  .person-actions{padding-left:0}
-  .person-card .person-actions .button{margin-left:0}
+  .person-card>.person-actions{padding-left:0}
+  .person-card>.person-actions .button{margin-left:0}
+  .people-filter,html[data-font-size=large] .people-filter{min-width:0}
   .inbox-layout{grid-template-columns:1fr;min-height:0}
   .inbox-contacts{max-height:310px}
   .inbox-thread{min-height:420px}
   .inbox-messages{min-height:260px;max-height:420px}
   .bottom-nav .mobile-link{flex:1 1 0;min-width:0;width:0}
 }
+@media(max-width:520px){
+  .form-grid,.form-two{grid-template-columns:1fr}
+  .skill-card-body>p{height:auto;min-height:2.8em}
+}
 @media(max-width:430px){
   .compact-brand{font-size:17px}
   .top-avatar{display:none}
-  .person-actions{display:grid;grid-template-columns:1fr 1fr}
-  .person-actions .button{white-space:normal}
+  .person-card>.person-actions{display:grid;grid-template-columns:1fr 1fr}
+  .person-card>.person-actions .button{white-space:normal}
   .thread-status{display:none}
 }
 
@@ -136,7 +188,7 @@ html.reduce-motion *,html.reduce-motion *:before,html.reduce-motion *:after{anim
 .topbar-actions{gap:16px}
 .top-avatar .avatar{width:39px;height:39px}
 .top-avatar:hover .avatar{box-shadow:0 0 0 3px #ffdebd}
-.side-nav{overflow:visible;min-width:0;width:100%;gap:0}
+.side-nav{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;min-width:0;width:100%;gap:0;scrollbar-width:thin}
 .side-nav .nav-link{padding-block:8px}
 .sidebar{overflow:hidden}
 .notifications-fab{display:none!important}
@@ -150,7 +202,7 @@ html.reduce-motion *,html.reduce-motion *:before,html.reduce-motion *:after{anim
 .chat-list-heading h1 span{color:#f47c0a}
 .chat-new{display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:50%;background:#ff800b;color:#fff;font-size:18px;box-shadow:0 5px 12px #ff800b30}
 .chat-new:hover{background:#e97000}
-.chat-search{display:flex;align-items:center;gap:9px;margin:4px 17px 12px;padding:0 12px;height:39px;border-radius:11px;background:#f7f3ef;color:#a79a8e}
+.chat-search{display:flex;align-items:center;gap:9px;margin:4px 17px 12px;padding:6px 12px;min-height:39px;height:auto;border-radius:11px;background:#f7f3ef;color:#a79a8e}
 .chat-search:focus-within{outline:2px solid #ff972f}
 .chat-search i{font-size:16px}
 .chat-search input{min-width:0;width:100%;border:0;outline:0;background:transparent;color:#312a25;font-size:12px}
@@ -170,7 +222,7 @@ html.reduce-motion *,html.reduce-motion *:before,html.reduce-motion *:after{anim
 .chat-list-row .inbox-contact>.avatar{width:44px;height:44px}
 .chat-list-row .inbox-contact-copy strong{font-size:12px}
 .chat-list-row .inbox-contact-copy small{font-size:10px;margin-top:3px}
-.chat-list-row .inbox-contact-end{align-self:flex-start;padding-top:3px;gap:6px}
+.chat-list-row .inbox-contact-end{flex:none;align-self:flex-start;padding-top:3px;gap:6px}
 .chat-list-row .inbox-contact-end time{font-size:9px}
 .chat-list-row .chat-favorite{align-self:center;flex:none;width:24px;height:28px;margin-right:5px;border:0;background:transparent;color:#c9bfb4;opacity:0;font-size:13px}
 .chat-list-row:hover .chat-favorite,.chat-list-row .chat-favorite.active,.chat-list-row .chat-favorite:focus-visible{opacity:1}
@@ -183,6 +235,8 @@ html.reduce-motion *,html.reduce-motion *:before,html.reduce-motion *:after{anim
 .chat-list-empty .button{margin-top:8px}
 .inbox-thread{display:flex;flex-direction:column;overflow:hidden}
 .inbox-thread-head{padding:15px 20px;border-bottom:1px solid #f0e9e2}
+.inbox-thread-head>div{min-width:0;flex:1}
+.inbox-thread-head h2,.inbox-thread-head small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .inbox-thread-head .avatar{width:44px;height:44px}
 .inbox-thread-head h2{font-size:15px}
 .thread-back{display:none;border:0;background:transparent;color:#27221d;width:31px;height:34px;font-size:20px}
@@ -244,3 +298,7 @@ html.reduce-motion *,html.reduce-motion *:before,html.reduce-motion *:after{anim
   .inbox-layout.thread-open .inbox-thread{height:100dvh;min-height:0;border:0;border-radius:0}
   .inbox-layout.thread-open .inbox-thread .chat-form{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 }
+
+/* Keep the logout action distinct from the neighboring settings link. */
+.sidebar-bottom .side-logout[data-action=logout]{color:#c53023}
+.sidebar-bottom .side-logout[data-action=logout]:hover{background:#c53023;border-color:#c53023;color:#fff}
