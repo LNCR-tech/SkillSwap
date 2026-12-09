@@ -89,8 +89,8 @@ async function main() {
   await until(() => !second.window.document.querySelector('#exchange-message-form'), 'saved chat message');
   second.window.document.querySelector('[data-page="messages"]').click();
   assert.equal(second.window.document.querySelectorAll('.bottom-nav .mobile-link').length, 5, 'mobile navigation should have five tabs');
-  assert.equal(second.window.document.querySelectorAll('.topbar-actions > button').length, 4, 'top bar should contain search, notifications, profile, and logout');
-  assert(second.window.document.querySelector('.topbar-logout[data-action="logout"]'), 'visible top bar logout missing');
+  assert.equal(second.window.document.querySelectorAll('.topbar-actions > button').length, 3, 'top bar should contain only search, notifications, and profile');
+  assert(!second.window.document.querySelector('.topbar [data-action="logout"]'), 'top bar logout should be absent');
   assert(!second.window.document.querySelector('.side-nav [data-page="profile"]'), 'Profile should not repeat in the sidebar');
   assert(!second.window.document.querySelector('.side-nav [data-page="settings"]'), 'Settings should not repeat in the sidebar');
   assert(second.window.document.querySelector('.sidebar-bottom [data-page="settings"]'), 'Settings should remain reachable');
@@ -171,6 +171,7 @@ async function main() {
   assert(second.window.document.querySelector('.inbox-thread-head')?.textContent.includes('UI Smoke Partner'));
   second.window.document.querySelector('[data-page="settings"]').click();
   assert(second.window.document.querySelector('.sidebar-bottom [data-action="logout"]'), 'sidebar logout missing');
+  assert(second.window.document.querySelector('.sidebar-bottom [data-action="logout"]').textContent.includes('Sign out'), 'sidebar sign out label missing');
   second.window.document.querySelector('[data-action="font-size"][data-value="large"]').click();
   assert.equal(second.window.document.documentElement.dataset.fontSize, 'large');
   second.window.document.querySelector('[data-page="notifications"]').click();

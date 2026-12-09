@@ -298,7 +298,3 @@ html.reduce-motion *,html.reduce-motion *:before,html.reduce-motion *:after{anim
   .inbox-layout.thread-open .inbox-thread{height:100dvh;min-height:0;border:0;border-radius:0}
   .inbox-layout.thread-open .inbox-thread .chat-form{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 }
-
-/* Keep the logout action distinct from the neighboring settings link. */
-.sidebar-bottom .side-logout[data-action=logout]{color:#c53023}
-.sidebar-bottom .side-logout[data-action=logout]:hover{background:#c53023;border-color:#c53023;color:#fff}
