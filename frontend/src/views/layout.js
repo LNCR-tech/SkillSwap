@@ -10,11 +10,11 @@ import { modalMarkup } from './modals.js';
 
 const studentNav = [
   ['dashboard', 'house', 'Home'], ['discover', 'compass', 'Discover'], ['skills', 'squares-four', 'My Skills'],
-  ['people', 'magnifying-glass', 'People'], ['exchanges', 'arrows-left-right', 'Exchanges'], ['messages', 'chat', 'Messages'], ['notifications', 'bell', 'Notifications'], ['calendar', 'calendar', 'Calendar'], ['groups', 'users-three', 'Circles'], ['profile', 'user-circle', 'Profile'], ['settings', 'settings', 'Settings']
+  ['people', 'magnifying-glass', 'People'], ['exchanges', 'arrows-left-right', 'Exchanges'], ['messages', 'chat', 'Messages'], ['notifications', 'bell', 'Notifications'], ['calendar', 'calendar', 'Calendar'], ['groups', 'users-three', 'Circles']
 ];
 const staffNav = role => [
   ['dashboard', 'house', 'Overview'], ['discover', 'compass', 'Listings'], ['exchanges', 'arrows-left-right', 'Exchanges'], ['calendar', 'calendar', 'Calendar'], ['groups', 'users-three', 'Circles'], ['moderation', 'shield-check', 'Moderation'],
-  ...(role === 'admin' ? [['admin', 'users-three', 'Accounts']] : []), ['settings', 'settings', 'Settings']
+  ...(role === 'admin' ? [['admin', 'users-three', 'Accounts']] : [])
 ];
 
 function navItems() {
@@ -35,7 +35,7 @@ function shell() {
   const nav = navItems();
   const primaryPages = state.role === 'student' ? ['dashboard', 'discover', 'exchanges', 'messages'] : ['dashboard', 'discover', 'exchanges', 'calendar'];
   const mobilePrimary = nav.filter(item => primaryPages.includes(item[0]));
-  const mobileMore = nav.filter(item => !primaryPages.includes(item[0]) && item[0] !== 'notifications');
+  const mobileMore = [...nav.filter(item => !primaryPages.includes(item[0]) && item[0] !== 'notifications'), ['settings', 'settings', 'Settings']];
   const unreadCount = state.notifications.filter(item => !item.readAt).length;
   return `<div class="app-shell">
     <aside class="sidebar">
@@ -49,15 +49,10 @@ function shell() {
     </aside>
     <div class="workspace">
       <header class="topbar">
-        <button class="brand compact-brand" data-action="navigate" data-page="dashboard" aria-label="SkillSwap home"><span class="brand-mark">${icon('arrows-left-right')}</span><span>Skill<span class="brand-accent">Swap</span></span></button>
-        <div class="topbar-start"><span class="demo-pill"><span class="demo-dot"></span> Connected</span></div>
         <div class="topbar-actions">
           <button class="icon-button search-trigger" data-action="search" aria-label="Search skills">${icon('magnifying-glass')}</button>
           <button class="icon-button notification-trigger" data-action="navigate" data-page="notifications" aria-label="Notifications${state.notifications.some(item => !item.readAt) ? ` (${state.notifications.filter(item => !item.readAt).length} unread)` : ''}">${icon('bell')}${state.notifications.some(item => !item.readAt) ? '<span class="notification-dot"></span>' : ''}</button>
-          <span class="account-role">${safe(state.role)}</span>
           <button class="top-avatar" data-action="navigate" data-page="${state.role === 'student' ? 'profile' : 'settings'}" aria-label="View account">${avatar(initials, state.role === 'student' ? 'orange' : 'blue', '', state.profile.hasAvatar ? state.userId : null)}</button>
-          <button class="top-action settings-action" data-action="navigate" data-page="settings" aria-label="Settings">${icon('settings')}<span>Settings</span></button>
-          <button class="top-action signout-action" data-action="logout" aria-label="Sign out">${icon('sign-out')}<span>Sign out</span></button>
         </div>
       </header>
       <main class="content" id="main-content">${pageContent()}</main>

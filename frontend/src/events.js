@@ -3,6 +3,7 @@ import { state, peoplePath, skillById, groupById, sessionById } from './state.js
 import { icon, safe, openSelect, closeSelects } from './ui.js';
 import { skillResults, filteredSkills } from './views/catalog.js';
 import { peopleResults } from './views/people.js';
+import { filteredConversations, messageContacts } from './views/messages.js';
 import { updateSetting } from './preferences.js';
 
 export function bindEvents({ render, notify, save, loadState }) {
@@ -38,7 +39,7 @@ document.addEventListener('click', async event => {
       if (wrap.dataset.kind === 'people-course') { state.peopleCourse = value; await refreshPeople(); }
       break;
     }
-    case 'navigate': state.page = page; state.selectedGroupId = null; state.modal = null; state.mobileMenuOpen = false; render(); window.scrollTo(0, 0); break;
+    case 'navigate': state.page = page; if (page === 'messages') state.messageThreadOpen = false; state.selectedGroupId = null; state.modal = null; state.mobileMenuOpen = false; render(); window.scrollTo(0, 0); break;
     case 'toggle-mobile-menu': state.mobileMenuOpen = !state.mobileMenuOpen; render(); break;
     case 'close-mobile-menu': state.mobileMenuOpen = false; render(); break;
     case 'person-skills': state.query = name; state.page = 'discover'; render(); window.scrollTo(0, 0); break;
@@ -47,10 +48,21 @@ document.addEventListener('click', async event => {
       if (!person) break;
       state.pendingContact = { id: person.id, name: person.name, hasAvatar: person.hasAvatar };
       state.selectedConversationId = person.id;
+      state.messageThreadOpen = true;
       state.page = 'messages';
       render(); window.scrollTo(0, 0); break;
     }
-    case 'select-conversation': state.selectedConversationId = Number(id); render(); break;
+    case 'select-conversation': state.selectedConversationId = Number(id); state.messageThreadOpen = true; render(); break;
+    case 'back-to-chats': state.messageThreadOpen = false; render(); break;
+    case 'message-filter': state.messageFilter = filter; render(); break;
+    case 'toggle-favorite-chat': {
+      const targetId = Number(id);
+      state.favoriteConversationIds = state.favoriteConversationIds.includes(targetId)
+        ? state.favoriteConversationIds.filter(value => value !== targetId)
+        : [...state.favoriteConversationIds, targetId];
+      try { localStorage.setItem(`skillswap-chat-favorites-${state.userId}`, JSON.stringify(state.favoriteConversationIds)); } catch {}
+      render(); break;
+    }
     case 'font-size': updateSetting('fontSize', button.dataset.value); render(); break;
     case 'toggle-setting': updateSetting(button.dataset.setting, !state.settings[button.dataset.setting]); render(); break;
     case 'remove-avatar': await save('/profile/avatar', 'DELETE', undefined, 'Profile photo removed'); break;
@@ -63,12 +75,13 @@ document.addEventListener('click', async event => {
         const exchange = state.exchanges.find(value => value.id === item.referenceId);
         if (item.kind === 'message' && exchange && ['accepted', 'completed', 'cancelled'].includes(exchange.status)) {
           state.selectedConversationId = exchange.partnerId;
+          state.messageThreadOpen = true;
           state.page = 'messages';
         } else state.page = 'exchanges';
       } else if (item.referenceType === 'group') {
         state.page = 'groups'; state.selectedGroupId = item.referenceId;
       } else if (item.referenceType === 'session') state.page = 'calendar';
-      else if (item.referenceType === 'user') { state.selectedConversationId = item.referenceId; state.page = 'messages'; }
+      else if (item.referenceType === 'user') { state.selectedConversationId = item.referenceId; state.messageThreadOpen = true; state.page = 'messages'; }
       await loadState(); render(); break;
     }
     case 'search': state.page = 'discover'; render(); document.querySelector('#skill-search')?.focus(); break;
@@ -145,7 +158,7 @@ document.addEventListener('click', async event => {
     case 'report-status': await save(`/reports/${id}/status`, 'PATCH', { status }, `Report ${status}`); break;
     case 'toggle-listing': { const skill = skillById(id); if (skill) await save(`/skills/${id}/moderation`, 'PATCH', { status: skill.status === 'hidden' ? 'active' : 'hidden' }, 'Listing updated'); break; }
     case 'toggle-user': { const user = state.users.find(item => item.id === Number(id)); if (user) await save(`/admin/users/${id}`, 'PATCH', { isActive: !user.active }, 'Account updated'); break; }
-    case 'logout': clearToken(); state.authenticated = false; state.authMode = 'login'; state.modal = null; state.mobileMenuOpen = false; state.selectedGroupId = null; state.selectedConversationId = null; state.chatDrafts = {}; render(); break;
+    case 'logout': clearToken(); state.authenticated = false; state.authMode = 'login'; state.modal = null; state.mobileMenuOpen = false; state.selectedGroupId = null; state.selectedConversationId = null; state.messageThreadOpen = false; state.messageQuery = ''; state.messageFilter = 'all'; state.favoriteConversationIds = []; state.favoritesLoadedFor = null; state.chatDrafts = {}; render(); break;
     case 'auth-login': state.authMode = 'login'; render(); break;
     case 'auth-register': state.authMode = 'register'; render(); break;
   }
@@ -177,6 +190,10 @@ document.addEventListener('input', event => {
     state.peopleQuery = event.target.value;
     clearTimeout(peopleSearchTimer);
     peopleSearchTimer = setTimeout(refreshPeople, 180);
+  } else if (event.target.id === 'message-search') {
+    state.messageQuery = event.target.value;
+    const list = document.querySelector('#inbox-contact-list');
+    if (list) list.innerHTML = messageContacts(filteredConversations(), state.selectedConversationId);
   } else if (event.target.name === 'body' && event.target.closest('#conversation-message-form')) {
     state.chatDrafts[state.selectedConversationId] = event.target.value;
   }

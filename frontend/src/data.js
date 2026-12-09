@@ -52,6 +52,13 @@ export async function loadState() {
   const reviews = reviewsResponse.reviews.map(review => ({ id: review.review_id, exchangeId: review.exchange_id, reviewer: review.reviewer_name, reviewerId: review.reviewer_id, reviewee: user.full_name, revieweeId: user.user_id, rating: review.rating, comment: review.comment, createdAt: review.created_at }));
   for (const exchange of exchanges.filter(item => item.reviewedByMe)) reviews.push({ exchangeId: exchange.id, reviewer: user.full_name, reviewerId: user.user_id, reviewee: exchange.partner, revieweeId: exchange.partnerId });
   state.userId = user.user_id;
+  if (state.favoritesLoadedFor !== user.user_id) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(`skillswap-chat-favorites-${user.user_id}`) || '[]');
+      state.favoriteConversationIds = Array.isArray(saved) ? saved.filter(Number.isSafeInteger) : [];
+    } catch { state.favoriteConversationIds = []; }
+    state.favoritesLoadedFor = user.user_id;
+  }
   state.role = user.role;
   state.profile = { name: user.full_name, course: profileResponse.profile?.course || '', year: yearLabel(profileResponse.profile?.year_level || 1), bio: profileResponse.profile?.bio || '', hasAvatar: Boolean(profileResponse.profile?.has_avatar) };
   state.skills = skills;
